@@ -1,0 +1,61 @@
+package pereval
+
+import (
+	"context"
+	"net/http"
+	"net/url"
+	"strconv"
+	"time"
+)
+
+// MessagesService sends, reads and acknowledges messages.
+type MessagesService struct{ client *Client }
+
+// Message includes the text as shown to the viewer and any available original.
+type Message struct {
+	ReadAt          *time.Time `json:"read_at,omitempty"`
+	Flags           []string   `json:"flags,omitempty"`
+	Suspicious      bool       `json:"suspicious,omitempty"`
+	From            string     `json:"from,omitempty"`
+	ClientMessageID string     `json:"client_message_id,omitempty"`
+	ID              string     `json:"id"`
+	Text            string     `json:"text"`
+	TextOriginal    string     `json:"text_original"`
+	Translated      bool       `json:"translated"`
+	Lang            string     `json:"lang"`
+	CreatedAt       time.Time  `json:"created_at"`
+}
+
+// SendRequest identifies a message. Keep ClientMessageID stable across retries.
+type SendRequest struct {
+	MatchID         string `json:"-"`
+	From            string `json:"from"`
+	Text            string `json:"text"`
+	ClientMessageID string `json:"client_message_id,omitempty"`
+}
+
+// Send posts a message to the specified match.
+func (s MessagesService) Send(ctx context.Context, req SendRequest) (*Message, error) {
+	var out Message
+	err := s.client.do(ctx, http.MethodPost, "/v1/matches/"+url.PathEscape(req.MatchID)+"/messages", req, &out)
+	return &out, err
+}
+
+// MarkRead acknowledges messages through the specified network message ID.
+func (s MessagesService) MarkRead(ctx context.Context, matchID, as, upTo string) error {
+	c := s.client
+	return c.do(ctx, http.MethodPost, "/v1/matches/"+url.PathEscape(matchID)+"/read", map[string]string{"as": as, "up_to": upTo}, nil)
+}
+
+// List returns history for the viewer. Leave before empty to read the newest page.
+func (s MessagesService) List(ctx context.Context, matchID, as, before string, limit int) ([]Message, error) {
+	c := s.client
+	q := url.Values{"as": {as}}
+	if before != "" {
+		q.Set("before", before)
+	}
+	if limit != 0 {
+		q.Set("limit", strconv.Itoa(limit))
+	}
+	return items[Message](ctx, c, http.MethodGet, "/v1/matches/"+url.PathEscape(matchID)+"/messages?"+q.Encode(), nil)
+}
