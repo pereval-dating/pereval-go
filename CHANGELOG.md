@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0 — 2026-12-04
+
+- Add WrapHTTP, composable middleware, RoundTripFunc, LoggerFunc and slog integration for API and photo requests.
+- Preserve existing constructors, Config fields and the Go 1.23 minimum.
+
 ## 1.0.0 — 2026-12-04
 
 First public release of the Pereval Go SDK for partner API protocol 1.0.1.

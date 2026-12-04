@@ -9,7 +9,7 @@ It handles HTTP requests, webhook verification and response decoding. Your appli
 Install the SDK with Go 1.23 or later.
 
 ```sh
-go get github.com/pereval-dating/pereval-go@v1.0.0
+go get github.com/pereval-dating/pereval-go@v1.1.0
 ```
 
 Import the module as `pereval`. For production, use the latest stable Go release.
@@ -78,3 +78,18 @@ See the [migration notes](CHANGELOG.md) and [development guide](CONTRIBUTING.md)
 ## License
 
 [MIT](LICENSE)
+
+## Transport and logging
+
+Use an existing HTTP client via `Config.HTTP` or `client.HTTP`. To compose middleware, call
+`client.HTTP = pereval.WrapHTTP(shared, pereval.SlogLogger(slog.Default()), identify)`
+before sharing the SDK client. [Working example](examples/extensions/main.go).
+
+The wrapper copies the client, reuses its pool and leaves closing idle connections to the owner.
+Supply any concurrency-safe `http.RoundTripper` or use `RoundTripFunc`. Middleware wraps
+the transport once, with the first layer outermost. Clone a request before changing headers.
+SDK calls stop at redirects. Configure timeouts on the client or with context deadlines.
+
+Use a custom `Logger`, `LoggerFunc`, or any slog handler. Logs contain method, status
+(zero for transport failure), level and elapsed time to response headers. No URL, payload,
+credential or error text is logged. The callback runs synchronously, so queue slow log writes.

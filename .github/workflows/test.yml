@@ -33,6 +33,6 @@ jobs:
         if: matrix.go == '1.27.x'
         run: |
           test -z "$(gofmt -l .)"
-          for example in quickstart messaging polling webhook; do
+          for example in quickstart messaging polling webhook extensions; do
             go run "./examples/$example"
           done
