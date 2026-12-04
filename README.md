@@ -1,5 +1,10 @@
 # Pereval Go SDK
 
+[![Version](https://img.shields.io/github/v/tag/pereval-dating/pereval-go?sort=semver)](https://pkg.go.dev/github.com/pereval-dating/pereval-go)
+[![Tests](https://github.com/pereval-dating/pereval-go/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/pereval-dating/pereval-go/actions/workflows/test.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/pereval-dating/pereval-go/blob/main/LICENSE)
+[API documentation](https://pereval.dating/en/docs/) · [API reference](https://pereval.dating/en/docs/reference/)
+
 Build a dating network integration with the [Pereval partner API](https://pereval.dating/en/docs/).
 The SDK covers the 39 HTTP operations in protocol 1.0.1 and the authenticated photo route.
 It handles HTTP requests, webhook verification and response decoding. Your application owns consent, storage, retries and scheduling.
