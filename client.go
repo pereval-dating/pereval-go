@@ -40,6 +40,8 @@ type Client struct {
 	Languages    LanguagesService
 	MCP          MCPService
 	Capabilities CapabilitiesService
+	Integration  IntegrationService
+	Media        MediaService
 }
 
 // NewClient supports prevalidated settings, including private HTTP endpoints
@@ -60,6 +62,8 @@ func NewClient(cfg Config) *Client {
 	c.Languages = LanguagesService{client: c}
 	c.MCP = MCPService{client: c}
 	c.Capabilities = CapabilitiesService{client: c}
+	c.Integration = IntegrationService{client: c}
+	c.Media = MediaService{client: c}
 	return c
 }
 
@@ -94,7 +98,7 @@ func (c *Client) request(ctx context.Context, method, path string, body, out any
 	if err != nil {
 		return err
 	}
-	if path != "/healthz" && path != "/readyz" {
+	if path != "/healthz" && path != "/readyz" && path != "/mcp/demo" {
 		req.Header.Set("Authorization", "Bearer "+c.APIKey)
 	}
 	req.Header.Set("Content-Type", "application/json")

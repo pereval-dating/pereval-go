@@ -11,6 +11,9 @@ type CapabilitiesService struct{ client *Client }
 
 // Capabilities describes the protocol, key mode and features available to this partner.
 type Capabilities struct {
+	ChatPhotos           bool   `json:"chat_photos"`
+	ChatVoice            bool   `json:"chat_voice"`
+	ChatVideoNotes       bool   `json:"chat_video_notes"`
 	Mode                 string `json:"mode"`
 	CommerceEnabled      bool   `json:"commerce_enabled"`
 	CommerceLiveZeroOnly bool   `json:"commerce_live_zero_only"`
