@@ -44,3 +44,18 @@ func (s MatchesService) List(ctx context.Context, member string) ([]Match, error
 	c := s.client
 	return items[Match](ctx, c, http.MethodGet, "/v1/members/"+url.PathEscape(member)+"/matches", nil)
 }
+
+// MatchCapabilities describes which attachments this participant can send.
+type MatchCapabilities struct {
+	CanSendPhoto     bool `json:"can_send_photo"`
+	CanSendVoice     bool `json:"can_send_voice"`
+	CanSendVideoNote bool `json:"can_send_video_note"`
+}
+
+// Capabilities checks directional attachment support in this match.
+func (s MatchesService) Capabilities(ctx context.Context, match, viewer string) (*MatchCapabilities, error) {
+	var out MatchCapabilities
+	path := "/v1/matches/" + url.PathEscape(match) + "/capabilities?" + url.Values{"as": {viewer}}.Encode()
+	err := s.client.do(ctx, http.MethodGet, path, nil, &out)
+	return &out, err
+}

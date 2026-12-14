@@ -13,6 +13,12 @@ type MessagesService struct{ client *Client }
 
 // Message includes the text as shown to the viewer and any available original.
 type Message struct {
+	HasPhoto        bool       `json:"has_photo,omitempty"`
+	VoiceDurationMS int        `json:"voice_duration_ms,omitempty"`
+	VideoDurationMS int        `json:"video_duration_ms,omitempty"`
+	ReplyTo         string     `json:"reply_to,omitempty"`
+	Liked           bool       `json:"liked,omitempty"`
+	LikeVersion     int64      `json:"like_version,omitempty"`
 	ReadAt          *time.Time `json:"read_at,omitempty"`
 	Flags           []string   `json:"flags,omitempty"`
 	Suspicious      bool       `json:"suspicious,omitempty"`
@@ -28,6 +34,7 @@ type Message struct {
 
 // SendRequest identifies a message. Keep ClientMessageID stable across retries.
 type SendRequest struct {
+	ReplyTo         string `json:"reply_to,omitempty"`
 	MatchID         string `json:"-"`
 	From            string `json:"from"`
 	Text            string `json:"text"`

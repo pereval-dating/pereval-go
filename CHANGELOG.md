@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0 — 2026-12-14
+
+- Cover all 53 operations in Partner API 1.3.0.
+- Add integration settings, directional chat capabilities, chat attachments, replies and message likes, reviewed profile videos and anonymous MCP demo calls.
+
 ## 1.1.0 — 2026-12-04
 
 - Add WrapHTTP, composable middleware, RoundTripFunc, LoggerFunc and slog integration for API and photo requests.

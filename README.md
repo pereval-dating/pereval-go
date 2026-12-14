@@ -6,7 +6,7 @@
 [API documentation](https://pereval.dating/en/docs/) · [API reference](https://pereval.dating/en/docs/reference/)
 
 Build a dating network integration with the [Pereval partner API](https://pereval.dating/en/docs/).
-The SDK covers the 39 HTTP operations in protocol 1.0.1 and the authenticated photo route.
+The SDK covers the 53 HTTP operations in protocol 1.3.0.
 It handles HTTP requests, webhook verification and response decoding. Your application owns consent, storage, retries and scheduling.
 
 ## Get started
@@ -14,7 +14,7 @@ It handles HTTP requests, webhook verification and response decoding. Your appli
 Install the SDK with Go 1.23 or later.
 
 ```sh
-go get github.com/pereval-dating/pereval-go@v1.1.0
+go get github.com/pereval-dating/pereval-go@v1.2.0
 ```
 
 Import the module as `pereval`. For production, use the latest stable Go release.
@@ -98,3 +98,20 @@ SDK calls stop at redirects. Configure timeouts on the client or with context de
 Use a custom `Logger`, `LoggerFunc`, or any slog handler. Logs contain method, status
 (zero for transport failure), level and elapsed time to response headers. No URL, payload,
 credential or error text is logged. The callback runs synchronously, so queue slow log writes.
+
+
+## API 1.3.0
+
+Check the platform’s integration settings with `client.Integration.Get(ctx)` and the viewer’s
+directional chat capabilities with `client.Matches.Capabilities(ctx, matchID, viewer)` before enabling attachment controls.
+Use `client.Messages.SendPhoto(ctx, matchID, input)` to send a chat photo, or the corresponding voice and video-note methods.
+Reuse the sender’s `client_message_id` on retries. Message requests accept `reply_to`, and
+history includes reaction and attachment metadata.
+
+Profile video HEAD and GET are anonymous. For example, `client.Media.HeadVideo(ctx, asset, "")` reads asset headers.
+Voice and video downloads accept an optional HTTP byte range. The public MCP demo call
+`client.MCP.Demo(ctx, "tools/list", nil, &result)` never sends the partner key.
+
+Download protected profile photos from your backend using the authorized viewer’s external
+ID. Derive the photo key from the lowercase hexadecimal SHA-256 digest of the exact URL
+in `photos[]`. See [the published OpenAPI contract](https://pereval.dating/openapi.yaml).
