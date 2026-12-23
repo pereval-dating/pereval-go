@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/pereval-dating/pereval-go"
+	"github.com/pereval-dating/pereval-go/v2"
 )
 
 // Client returns a client that never connects to the network.
@@ -23,15 +23,15 @@ func (transport) RoundTrip(r *http.Request) (*http.Response, error) {
 	}
 	var body string
 	switch r.Method + " " + r.URL.RequestURI() {
-	case "GET /v1/capabilities":
+	case "GET /v2/capabilities":
 		body = `{"mode":"sandbox","protocol_version":"1.0.1"}`
-	case "POST /v1/likes":
+	case "POST /v2/likes":
 		body = `{"matched":true,"match_id":"match-1"}`
-	case "POST /v1/matches/match-1/messages":
+	case "POST /v2/matches/match-1/messages":
 		body = `{"id":"message-1","text":"Hello!"}`
-	case "GET /v1/events?after=0&limit=100":
+	case "GET /v2/events?after=0&limit=100":
 		body = `{"items":[{"id":"event-1","seq":1,"type":"match.created","created_at":"2026-01-01T00:00:00Z","data":{}}],"next_after":1}`
-	case "GET /v1/events?after=1&limit=100":
+	case "GET /v2/events?after=1&limit=100":
 		body = `{"items":[],"next_after":1}`
 	default:
 		return nil, fmt.Errorf("no example response for %s %s", r.Method, r.URL)

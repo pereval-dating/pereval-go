@@ -36,7 +36,7 @@ type Profile struct {
 	Videos          []Video    `json:"videos,omitempty"`
 	PhotoVerified   bool       `json:"photo_verified"`
 	Intents         []string   `json:"intents"`
-	ArrangementRole string     `json:"arrangement_role,omitempty"`
+	ArrangementRole string     `json:"-"` // Deprecated: ignored by the network.
 	HeightCM        *int       `json:"height_cm,omitempty"`
 
 	SuperLike *SuperLike `json:"super_like,omitempty"`
@@ -55,11 +55,12 @@ type FeedParams struct {
 	Limit                    int
 	Scope                    string
 	RadiusKM                 int
-	HeightMin, HeightMax     int
-	VerifiedOnly             bool
-	Lat, Lon                 *float64
-	City, Country            string
-	Cursor, RequestRef       string
+	// Deprecated: height does not affect discovery. Ignored.
+	HeightMin, HeightMax int
+	VerifiedOnly         bool
+	Lat, Lon             *float64
+	City, Country        string
+	Cursor, RequestRef   string
 }
 
 // FeedPage contains profiles, the remaining allowance and the next page cursor.
@@ -74,7 +75,7 @@ func (s FeedService) List(ctx context.Context, externalID string, f FeedParams) 
 	c := s.client
 	var out FeedPage
 	q := url.Values{"limit": {strconv.Itoa(f.Limit)}, "scope": {f.Scope}}
-	for k, v := range map[string]int{"age_min": f.AgeMin, "age_max": f.AgeMax, "radius_km": f.RadiusKM, "height_min": f.HeightMin, "height_max": f.HeightMax} {
+	for k, v := range map[string]int{"age_min": f.AgeMin, "age_max": f.AgeMax, "radius_km": f.RadiusKM} {
 		if v > 0 {
 			q.Set(k, strconv.Itoa(v))
 		}
@@ -100,7 +101,7 @@ func (s FeedService) List(ctx context.Context, externalID string, f FeedParams) 
 	if f.Cursor != "" {
 		q.Set("cursor", f.Cursor)
 	}
-	path := "/v1/members/" + url.PathEscape(externalID) + "/feed?" + q.Encode()
+	path := "/v2/members/" + url.PathEscape(externalID) + "/feed?" + q.Encode()
 	headers := make(http.Header)
 	if f.RequestRef != "" {
 		headers.Set("X-Feed-Request-Ref", f.RequestRef)

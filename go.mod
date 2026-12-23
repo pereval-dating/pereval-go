@@ -1,4 +1,4 @@
-module github.com/pereval-dating/pereval-go
+module github.com/pereval-dating/pereval-go/v2
 
 go 1.23.0
 

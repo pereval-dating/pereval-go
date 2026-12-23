@@ -29,7 +29,7 @@ type Capabilities struct {
 func (s CapabilitiesService) Get(ctx context.Context) (*Capabilities, error) {
 	c := s.client
 	var out Capabilities
-	if err := c.do(ctx, http.MethodGet, "/v1/capabilities", nil, &out); err != nil {
+	if err := c.do(ctx, http.MethodGet, "/v2/capabilities", nil, &out); err != nil {
 		return nil, err
 	}
 	if out.Mode != "sandbox" && out.Mode != "live" {

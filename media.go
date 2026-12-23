@@ -23,12 +23,12 @@ type MediaService struct{ client *Client }
 
 // GetVideo fetches a clip or poster. An empty byteRange requests the full asset.
 func (s MediaService) GetVideo(ctx context.Context, asset, byteRange string) (*MediaResponse, error) {
-	return s.client.fetchMedia(ctx, http.MethodGet, "/v1/media/video/"+url.PathEscape(asset), byteRange, "video/mp4|image/jpeg|image/png|image/webp")
+	return s.client.fetchMedia(ctx, http.MethodGet, "/v2/media/video/"+url.PathEscape(asset), byteRange, "video/mp4|image/jpeg|image/png|image/webp")
 }
 
 // HeadVideo reads the headers for a clip or poster without downloading its body.
 func (s MediaService) HeadVideo(ctx context.Context, asset, byteRange string) (*MediaResponse, error) {
-	return s.client.fetchMedia(ctx, http.MethodHead, "/v1/media/video/"+url.PathEscape(asset), byteRange, "video/mp4|image/jpeg|image/png|image/webp")
+	return s.client.fetchMedia(ctx, http.MethodHead, "/v2/media/video/"+url.PathEscape(asset), byteRange, "video/mp4|image/jpeg|image/png|image/webp")
 }
 
 func (c *Client) fetchMedia(ctx context.Context, method, path, byteRange, allowedTypes string) (*MediaResponse, error) {
@@ -36,7 +36,7 @@ func (c *Client) fetchMedia(ctx context.Context, method, path, byteRange, allowe
 	if err != nil {
 		return nil, err
 	}
-	if !strings.HasPrefix(path, "/v1/media/video/") {
+	if !strings.HasPrefix(path, "/v2/media/video/") {
 		req.Header.Set("Authorization", "Bearer "+c.APIKey)
 	}
 	if byteRange != "" {

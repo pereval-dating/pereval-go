@@ -1,12 +1,12 @@
 # Pereval Go SDK
 
-[![Version](https://img.shields.io/github/v/tag/pereval-dating/pereval-go?sort=semver)](https://pkg.go.dev/github.com/pereval-dating/pereval-go)
+[![Version](https://img.shields.io/github/v/tag/pereval-dating/pereval-go?sort=semver)](https://pkg.go.dev/github.com/pereval-dating/pereval-go/v2)
 [![Tests](https://github.com/pereval-dating/pereval-go/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/pereval-dating/pereval-go/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/pereval-dating/pereval-go/blob/main/LICENSE)
 [API documentation](https://pereval.dating/en/docs/) · [API reference](https://pereval.dating/en/docs/reference/)
 
 Build a dating network integration with the [Pereval partner API](https://pereval.dating/en/docs/).
-The SDK covers the 53 HTTP operations in protocol 1.3.0.
+The SDK covers HTTP operations in protocol 2.0.0.
 It handles HTTP requests, webhook verification and response decoding. Your application owns consent, storage, retries and scheduling.
 
 ## Get started
@@ -14,11 +14,11 @@ It handles HTTP requests, webhook verification and response decoding. Your appli
 Install the SDK with Go 1.23 or later.
 
 ```sh
-go get github.com/pereval-dating/pereval-go@v1.2.0
+go get github.com/pereval-dating/pereval-go/v2@v2.0.0
 ```
 
 Import the module as `pereval`. For production, use the latest stable Go release.
-See the [Go API reference](https://pkg.go.dev/github.com/pereval-dating/pereval-go) for all services and types.
+See the [Go API reference](https://pkg.go.dev/github.com/pereval-dating/pereval-go/v2) for all services and types.
 
 Keep the partner key on your server. Pass the API origin without a version suffix.
 
@@ -32,7 +32,7 @@ import (
     "os"
     "time"
 
-    "github.com/pereval-dating/pereval-go"
+    "github.com/pereval-dating/pereval-go/v2"
 )
 
 func main() {
@@ -100,7 +100,7 @@ Use a custom `Logger`, `LoggerFunc`, or any slog handler. Logs contain method, s
 credential or error text is logged. The callback runs synchronously, so queue slow log writes.
 
 
-## API 1.3.0
+## API 2.0.0
 
 Check the platform’s integration settings with `client.Integration.Get(ctx)` and the viewer’s
 directional chat capabilities with `client.Matches.Capabilities(ctx, matchID, viewer)` before enabling attachment controls.

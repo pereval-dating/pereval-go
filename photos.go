@@ -43,7 +43,7 @@ type CheckPhoto struct {
 func (s PhotosService) CreateCheck(ctx context.Context, ref, lang, returnURL string, photos []CheckPhoto) (*PhotoCheck, error) {
 	c := s.client
 	var out PhotoCheck
-	err := c.do(ctx, http.MethodPost, "/v1/photo-checks", map[string]any{"ref": ref, "lang": lang, "return_url": returnURL, "photos": photos}, &out)
+	err := c.do(ctx, http.MethodPost, "/v2/photo-checks", map[string]any{"ref": ref, "lang": lang, "return_url": returnURL, "photos": photos}, &out)
 
 	return &out, err
 }
@@ -52,7 +52,7 @@ func (s PhotosService) CreateCheck(ctx context.Context, ref, lang, returnURL str
 func (s PhotosService) GetCheck(ctx context.Context, id string) (*PhotoCheck, error) {
 	c := s.client
 	var out PhotoCheck
-	err := c.do(ctx, http.MethodGet, "/v1/photo-checks/"+url.PathEscape(id), nil, &out)
+	err := c.do(ctx, http.MethodGet, "/v2/photo-checks/"+url.PathEscape(id), nil, &out)
 	return &out, err
 }
 
@@ -61,7 +61,7 @@ const maxBrowsablePhotoBytes = 15 << 20
 // Browse downloads an authenticated profile image and returns its MIME type.
 func (s PhotosService) Browse(ctx context.Context, viewer, peer, key string) ([]byte, string, error) {
 	c := s.client
-	path := "/v1/members/" + url.PathEscape(viewer) + "/photos/" + url.PathEscape(peer) + "/" + url.PathEscape(key)
+	path := "/v2/members/" + url.PathEscape(viewer) + "/photos/" + url.PathEscape(peer) + "/" + url.PathEscape(key)
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.BaseURL+path, nil)
 	if err != nil {
 		return nil, "", err

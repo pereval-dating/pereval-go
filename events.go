@@ -38,7 +38,7 @@ func (s EventsService) List(ctx context.Context, after int64, limit int) (EventP
 		return EventPage{}, errors.New("pereval: invalid cursor or event limit")
 	}
 	var page EventPage
-	err := c.do(ctx, http.MethodGet, fmt.Sprintf("/v1/events?after=%d&limit=%d", after, limit), nil, &page)
+	err := c.do(ctx, http.MethodGet, fmt.Sprintf("/v2/events?after=%d&limit=%d", after, limit), nil, &page)
 	if err != nil {
 		return EventPage{}, err
 	}

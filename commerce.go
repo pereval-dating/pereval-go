@@ -93,7 +93,7 @@ func (s CommerceService) Incognito(ctx context.Context, member string, enabled *
 		method = http.MethodPut
 		body = map[string]bool{"enabled": *enabled}
 	}
-	err := c.do(ctx, method, "/v1/members/"+url.PathEscape(member)+"/incognito", body, &out)
+	err := c.do(ctx, method, "/v2/members/"+url.PathEscape(member)+"/incognito", body, &out)
 	return out.Enabled, err
 }
 
@@ -101,7 +101,7 @@ func (s CommerceService) Incognito(ctx context.Context, member string, enabled *
 func (s CommerceService) Boost(ctx context.Context, member string) (*BoostState, error) {
 	c := s.client
 	var out BoostState
-	err := c.do(ctx, http.MethodGet, "/v1/members/"+url.PathEscape(member)+"/boost", nil, &out)
+	err := c.do(ctx, http.MethodGet, "/v2/members/"+url.PathEscape(member)+"/boost", nil, &out)
 	return &out, err
 }
 
@@ -109,7 +109,7 @@ func (s CommerceService) Boost(ctx context.Context, member string) (*BoostState,
 func (s CommerceService) Catalog(ctx context.Context) (*CommerceCatalog, error) {
 	c := s.client
 	var out CommerceCatalog
-	err := c.do(ctx, http.MethodGet, "/v1/commerce/catalog", nil, &out)
+	err := c.do(ctx, http.MethodGet, "/v2/commerce/catalog", nil, &out)
 	return &out, err
 }
 
@@ -122,7 +122,7 @@ func (s CommerceService) Quote(ctx context.Context, member string, sku string, q
 		Quantity int64  `json:"quantity"`
 	}{member, sku, quantity}
 	var out CommerceQuote
-	err := c.do(ctx, http.MethodPost, "/v1/commerce/quotes", in, &out)
+	err := c.do(ctx, http.MethodPost, "/v2/commerce/quotes", in, &out)
 	return &out, err
 }
 
@@ -134,7 +134,7 @@ func (s CommerceService) Order(ctx context.Context, quoteID uuid.UUID, externalO
 		Reference string    `json:"external_order_ref"`
 	}{quoteID, externalOrderRef}
 	var out CommerceOrder
-	err := c.request(ctx, http.MethodPost, "/v1/commerce/orders", in, &out, true)
+	err := c.request(ctx, http.MethodPost, "/v2/commerce/orders", in, &out, true)
 	return &out, err
 }
 
@@ -144,7 +144,7 @@ func (s CommerceService) Grants(ctx context.Context, member string) ([]CommerceG
 	var out struct {
 		Items []CommerceGrant `json:"items"`
 	}
-	err := c.do(ctx, http.MethodGet, "/v1/members/"+url.PathEscape(member)+"/entitlements", nil, &out)
+	err := c.do(ctx, http.MethodGet, "/v2/members/"+url.PathEscape(member)+"/entitlements", nil, &out)
 	return out.Items, err
 }
 
@@ -166,7 +166,7 @@ type Delivery struct {
 func (s CommerceService) Balance(ctx context.Context) (Balance, error) {
 	c := s.client
 	var out Balance
-	err := c.do(ctx, http.MethodGet, "/v1/commerce/balance", nil, &out)
+	err := c.do(ctx, http.MethodGet, "/v2/commerce/balance", nil, &out)
 	return out, err
 }
 
@@ -174,6 +174,6 @@ func (s CommerceService) Balance(ctx context.Context) (Balance, error) {
 func (s CommerceService) SetDelivery(ctx context.Context, format string, enabled bool) (Delivery, error) {
 	c := s.client
 	var out Delivery
-	err := c.do(ctx, http.MethodPut, "/v1/commerce/delivery", map[string]any{"format": format, "enabled": enabled}, &out)
+	err := c.do(ctx, http.MethodPut, "/v2/commerce/delivery", map[string]any{"format": format, "enabled": enabled}, &out)
 	return out, err
 }
