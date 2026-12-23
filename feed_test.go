@@ -7,7 +7,7 @@ import (
 )
 
 func TestFeed(t *testing.T) {
-	c := fixture(t, "GET", "/v1/members/user%201/feed?cursor=a%2Bb&limit=5&scope=world&verified_only=true", 200, `{"items":[{"network_id":"n"}],"next_cursor":"b"}`, func(r *http.Request) {
+	c := fixture(t, "GET", "/v2/members/user%201/feed?cursor=a%2Bb&limit=5&scope=world&verified_only=true", 200, `{"items":[{"network_id":"n"}],"next_cursor":"b"}`, func(r *http.Request) {
 		if r.Header.Get("X-Feed-Request-Ref") != "f1" {
 			t.Fatal("missing feed ref")
 		}
@@ -20,7 +20,7 @@ func TestFeed(t *testing.T) {
 
 func TestFeedList(t *testing.T) {
 	ctx := context.Background()
-	c := fixture(t, "GET", "/v1/members/a/feed?age_max=40&age_min=30&gender=female&height_min=160&intent=serious&language=de&limit=10&radius_km=15&scope=nearby", 200, `{"items":[{"promotion":{"kind":"boost"},"verified_by":"partner"}],"remaining_today":14}`, nil)
+	c := fixture(t, "GET", "/v2/members/a/feed?age_max=40&age_min=30&gender=female&intent=serious&language=de&limit=10&radius_km=15&scope=nearby", 200, `{"items":[{"promotion":{"kind":"boost"},"verified_by":"partner"}],"remaining_today":14}`, nil)
 	f, err := c.Feed.List(ctx, "a", FeedParams{AgeMax: 40, AgeMin: 30, Gender: "female", HeightMin: 160, Intent: "serious", Language: "de", Limit: 10, RadiusKM: 15, Scope: "nearby"})
 	if err != nil || f.RemainingToday != 14 || len(f.Items) != 1 || f.Items[0].Promotion.Kind != "boost" {
 		t.Fatal(f, err)

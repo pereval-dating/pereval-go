@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/pereval-dating/pereval-go/examples/internal/demo"
+	"github.com/pereval-dating/pereval-go/v2/examples/internal/demo"
 )
 
 func main() {

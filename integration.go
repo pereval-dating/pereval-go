@@ -24,13 +24,13 @@ type IntegrationUpdate struct {
 // Get returns the stored integration settings.
 func (s IntegrationService) Get(ctx context.Context) (*Integration, error) {
 	var out Integration
-	err := s.client.do(ctx, http.MethodGet, "/v1/integration", nil, &out)
+	err := s.client.do(ctx, http.MethodGet, "/v2/integration", nil, &out)
 	return &out, err
 }
 
 // Update changes the supplied settings and returns the resulting declaration.
 func (s IntegrationService) Update(ctx context.Context, req IntegrationUpdate) (*Integration, error) {
 	var out Integration
-	err := s.client.do(ctx, http.MethodPatch, "/v1/integration", req, &out)
+	err := s.client.do(ctx, http.MethodPatch, "/v2/integration", req, &out)
 	return &out, err
 }

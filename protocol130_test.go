@@ -15,33 +15,33 @@ func TestProtocol130Routes(t *testing.T) {
 		method, path, mime, body string
 		call                     func(*Client) error
 	}{
-		{"GET", "/v1/integration", "", "{}", func(c *Client) error { _, err := c.Integration.Get(ctx); return err }},
-		{"PATCH", "/v1/integration", "", "{}", func(c *Client) error {
+		{"GET", "/v2/integration", "", "{}", func(c *Client) error { _, err := c.Integration.Get(ctx); return err }},
+		{"PATCH", "/v2/integration", "", "{}", func(c *Client) error {
 			_, err := c.Integration.Update(ctx, IntegrationUpdate{Capabilities: map[string]bool{"chat.photos.receive": true}})
 			return err
 		}},
-		{"GET", "/v1/matches/m/capabilities?as=me", "", "{}", func(c *Client) error { _, err := c.Matches.Capabilities(ctx, "m", "me"); return err }},
-		{"POST", "/v1/matches/m/photos", "", "{}", func(c *Client) error {
+		{"GET", "/v2/matches/m/capabilities?as=me", "", "{}", func(c *Client) error { _, err := c.Matches.Capabilities(ctx, "m", "me"); return err }},
+		{"POST", "/v2/matches/m/photos", "", "{}", func(c *Client) error {
 			_, err := c.Messages.SendPhoto(ctx, "m", PhotoMessageRequest{JPEG: []byte("test"), ReplyTo: "reply"})
 			return err
 		}},
-		{"POST", "/v1/matches/m/voice", "", "{}", func(c *Client) error { _, err := c.Messages.SendVoice(ctx, "m", VoiceMessageRequest{}); return err }},
-		{"POST", "/v1/matches/m/video-note", "", "{}", func(c *Client) error { _, err := c.Messages.SendVideoNote(ctx, "m", VideoNoteRequest{}); return err }},
-		{"PUT", "/v1/matches/m/messages/msg/like", "", "", func(c *Client) error { return c.Messages.SetLike(ctx, "m", "msg", "me", false) }},
-		{"GET", "/v1/matches/m/messages/msg/photo?as=me", "image/jpeg", "asset", func(c *Client) error {
+		{"POST", "/v2/matches/m/voice", "", "{}", func(c *Client) error { _, err := c.Messages.SendVoice(ctx, "m", VoiceMessageRequest{}); return err }},
+		{"POST", "/v2/matches/m/video-note", "", "{}", func(c *Client) error { _, err := c.Messages.SendVideoNote(ctx, "m", VideoNoteRequest{}); return err }},
+		{"PUT", "/v2/matches/m/messages/msg/like", "", "", func(c *Client) error { return c.Messages.SetLike(ctx, "m", "msg", "me", false) }},
+		{"GET", "/v2/matches/m/messages/msg/photo?as=me", "image/jpeg", "asset", func(c *Client) error {
 			_, err := c.Messages.GetPhoto(ctx, "m", "msg", "me")
 			return err
 		}},
-		{"GET", "/v1/matches/m/messages/msg/voice?as=me", "audio/mp4", "asset", func(c *Client) error {
+		{"GET", "/v2/matches/m/messages/msg/voice?as=me", "audio/mp4", "asset", func(c *Client) error {
 			_, err := c.Messages.GetVoice(ctx, "m", "msg", "me", "bytes=0-4")
 			return err
 		}},
-		{"GET", "/v1/matches/m/messages/msg/video-note?as=me", "video/mp4", "asset", func(c *Client) error {
+		{"GET", "/v2/matches/m/messages/msg/video-note?as=me", "video/mp4", "asset", func(c *Client) error {
 			_, err := c.Messages.GetVideoNote(ctx, "m", "msg", "me", "")
 			return err
 		}},
-		{"GET", "/v1/media/video/asset", "video/mp4", "asset", func(c *Client) error { _, err := c.Media.GetVideo(ctx, "asset", ""); return err }},
-		{"HEAD", "/v1/media/video/asset", "video/mp4", "", func(c *Client) error { _, err := c.Media.HeadVideo(ctx, "asset", ""); return err }},
+		{"GET", "/v2/media/video/asset", "video/mp4", "asset", func(c *Client) error { _, err := c.Media.GetVideo(ctx, "asset", ""); return err }},
+		{"HEAD", "/v2/media/video/asset", "video/mp4", "", func(c *Client) error { _, err := c.Media.HeadVideo(ctx, "asset", ""); return err }},
 		{"POST", "/mcp/demo", "", `{"jsonrpc":"2.0","id":1,"result":{}}`, func(c *Client) error { return c.MCP.Demo(ctx, "tools/list", nil, nil) }},
 	}
 	for _, tt := range tests {
@@ -55,7 +55,7 @@ func TestProtocol130Routes(t *testing.T) {
 					t.Fatalf("unexpected request %s %s", r.Method, r.URL)
 				}
 				auth := "Bearer sandbox"
-				if strings.HasPrefix(tt.path, "/v1/media/video/") || tt.path == "/mcp/demo" {
+				if strings.HasPrefix(tt.path, "/v2/media/video/") || tt.path == "/mcp/demo" {
 					auth = ""
 				}
 				if r.Header.Get("Authorization") != auth {

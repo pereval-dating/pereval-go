@@ -44,14 +44,14 @@ type SendRequest struct {
 // Send posts a message to the specified match.
 func (s MessagesService) Send(ctx context.Context, req SendRequest) (*Message, error) {
 	var out Message
-	err := s.client.do(ctx, http.MethodPost, "/v1/matches/"+url.PathEscape(req.MatchID)+"/messages", req, &out)
+	err := s.client.do(ctx, http.MethodPost, "/v2/matches/"+url.PathEscape(req.MatchID)+"/messages", req, &out)
 	return &out, err
 }
 
 // MarkRead acknowledges messages through the specified network message ID.
 func (s MessagesService) MarkRead(ctx context.Context, matchID, as, upTo string) error {
 	c := s.client
-	return c.do(ctx, http.MethodPost, "/v1/matches/"+url.PathEscape(matchID)+"/read", map[string]string{"as": as, "up_to": upTo}, nil)
+	return c.do(ctx, http.MethodPost, "/v2/matches/"+url.PathEscape(matchID)+"/read", map[string]string{"as": as, "up_to": upTo}, nil)
 }
 
 // List returns history for the viewer. Leave before empty to read the newest page.
@@ -64,5 +64,22 @@ func (s MessagesService) List(ctx context.Context, matchID, as, before string, l
 	if limit != 0 {
 		q.Set("limit", strconv.Itoa(limit))
 	}
-	return items[Message](ctx, c, http.MethodGet, "/v1/matches/"+url.PathEscape(matchID)+"/messages?"+q.Encode(), nil)
+	return items[Message](ctx, c, http.MethodGet, "/v2/matches/"+url.PathEscape(matchID)+"/messages?"+q.Encode(), nil)
+}
+
+// Remove calls DELETE /v2/matches/{match_id}/messages/{message_id}.
+func (s MessagesService) Remove(ctx context.Context, matchID string, messageID string, localID string) error {
+	q := url.Values{}
+	q.Set("local_id", localID)
+	path := "/v2/matches/" + url.PathEscape(matchID) + "/messages/" + url.PathEscape(messageID)
+	if len(q) > 0 {
+		path += "?" + q.Encode()
+	}
+	return s.client.do(ctx, http.MethodDelete, path, nil, nil)
+}
+
+// MarkReadWithSharing calls POST /v2/matches/{match_id}/read.
+func (s MessagesService) MarkReadWithSharing(ctx context.Context, matchID string, localID string, upTo string, share bool) error {
+	path := "/v2/matches/" + url.PathEscape(matchID) + "/read"
+	return s.client.do(ctx, http.MethodPost, path, map[string]any{"local_id": localID, "up_to": upTo, "share": share}, nil)
 }

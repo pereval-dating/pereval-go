@@ -8,7 +8,7 @@ import (
 
 func TestActions(t *testing.T) {
 	ctx := context.Background()
-	c := fixture(t, "POST", "/v1/likes", 200, `{"matched":true,"match_id":"m1"}`, func(r *http.Request) {
+	c := fixture(t, "POST", "/v2/likes", 200, `{"matched":true,"match_id":"m1"}`, func(r *http.Request) {
 		if r.Header.Get("X-Action-Ref") != "a1" {
 			t.Fatal("action ref")
 		}
@@ -26,7 +26,7 @@ func TestActions(t *testing.T) {
 		{"DELETE", "dislikes/n?from=42", func(c *Client) error { return c.Likes.UndoDislike(ctx, "42", "n", "") }},
 		{"POST", "dislikes", func(c *Client) error { return c.Likes.Dislike(ctx, "42", "n") }},
 	} {
-		if err := tc.call(fixture(t, tc.method, "/v1/"+tc.path, 204, "", nil)); err != nil {
+		if err := tc.call(fixture(t, tc.method, "/v2/"+tc.path, 204, "", nil)); err != nil {
 			t.Fatal(tc.path, err)
 		}
 	}
@@ -34,7 +34,7 @@ func TestActions(t *testing.T) {
 
 func TestLikesList(t *testing.T) {
 	ctx := context.Background()
-	c := fixture(t, "GET", "/v1/members/a%20b/likes?limit=3", 200, `{"items":[{"from":{"network_id":"n","super_like":{"lang":"fr"}}}]}`, nil)
+	c := fixture(t, "GET", "/v2/members/a%20b/likes?limit=3", 200, `{"items":[{"from":{"network_id":"n","super_like":{"lang":"fr"}}}]}`, nil)
 	likes, err := c.Likes.List(ctx, "a b", 3)
 	if err != nil || len(likes) != 1 || likes[0].From.SuperLike.Lang != "fr" {
 		t.Fatal(likes, err)
@@ -43,7 +43,7 @@ func TestLikesList(t *testing.T) {
 
 func TestDislikeBatch(t *testing.T) {
 	ctx := context.Background()
-	c := fixture(t, "POST", "/v1/dislikes", 204, "", nil)
+	c := fixture(t, "POST", "/v2/dislikes", 204, "", nil)
 	if err := c.Likes.DislikeBatch(ctx, []Pair{{From: "a", To: "n"}}); err != nil {
 		t.Fatal(err)
 	}

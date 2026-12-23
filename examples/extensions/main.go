@@ -2,7 +2,7 @@
 package main
 
 import (
-	"github.com/pereval-dating/pereval-go"
+	"github.com/pereval-dating/pereval-go/v2"
 	"log/slog"
 	"net/http"
 	"time"

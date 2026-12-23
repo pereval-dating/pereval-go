@@ -14,6 +14,6 @@ func (s LanguagesService) List(ctx context.Context) ([]string, error) {
 	var out struct {
 		Translated []string `json:"translated"`
 	}
-	err := c.do(ctx, http.MethodGet, "/v1/languages", nil, &out)
+	err := c.do(ctx, http.MethodGet, "/v2/languages", nil, &out)
 	return out.Translated, err
 }

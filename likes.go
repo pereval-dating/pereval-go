@@ -43,20 +43,20 @@ func (s LikesService) Create(ctx context.Context, req LikeRequest) (*LikeResult,
 		return nil, errors.New("pereval: a like message requires Super")
 	}
 	var out LikeResult
-	err := s.client.action(ctx, http.MethodPost, "/v1/likes", req, &out, req.ActionRef)
+	err := s.client.action(ctx, http.MethodPost, "/v2/likes", req, &out, req.ActionRef)
 	return &out, err
 }
 
 // Withdraw retracts a pending like. A completed match cannot be withdrawn this way.
 func (s LikesService) Withdraw(ctx context.Context, from, to string, actionRef string) error {
 	c := s.client
-	return c.action(ctx, http.MethodDelete, "/v1/likes/"+url.PathEscape(to)+"?from="+url.QueryEscape(from), nil, nil, actionRef)
+	return c.action(ctx, http.MethodDelete, "/v2/likes/"+url.PathEscape(to)+"?from="+url.QueryEscape(from), nil, nil, actionRef)
 }
 
 // UndoDislike returns a skipped profile to the feed.
 func (s LikesService) UndoDislike(ctx context.Context, from, to string, actionRef string) error {
 	c := s.client
-	return c.action(ctx, http.MethodDelete, "/v1/dislikes/"+url.PathEscape(to)+"?from="+url.QueryEscape(from), nil, nil, actionRef)
+	return c.action(ctx, http.MethodDelete, "/v2/dislikes/"+url.PathEscape(to)+"?from="+url.QueryEscape(from), nil, nil, actionRef)
 }
 
 func (c *Client) action(ctx context.Context, method, path string, body, out any, ref string) error {
@@ -69,7 +69,7 @@ func (c *Client) action(ctx context.Context, method, path string, body, out any,
 // Dislike skips a profile for the current member.
 func (s LikesService) Dislike(ctx context.Context, from, to string) error {
 	c := s.client
-	return c.do(ctx, http.MethodPost, "/v1/dislikes", map[string]string{"from": from, "to": to}, nil)
+	return c.do(ctx, http.MethodPost, "/v2/dislikes", map[string]string{"from": from, "to": to}, nil)
 }
 
 // Pair identifies a local sender and a remote network profile.
@@ -87,13 +87,13 @@ type IncomingLike struct {
 // DislikeBatch submits multiple skips in a single request.
 func (s LikesService) DislikeBatch(ctx context.Context, pairs []Pair) error {
 	c := s.client
-	return c.do(ctx, http.MethodPost, "/v1/dislikes", map[string][]Pair{"items": pairs}, nil)
+	return c.do(ctx, http.MethodPost, "/v2/dislikes", map[string][]Pair{"items": pairs}, nil)
 }
 
 // List returns incoming likes awaiting a response.
 func (s LikesService) List(ctx context.Context, member string, limit int) ([]IncomingLike, error) {
 	c := s.client
-	path := "/v1/members/" + url.PathEscape(member) + "/likes"
+	path := "/v2/members/" + url.PathEscape(member) + "/likes"
 	if limit != 0 {
 		path += "?limit=" + strconv.Itoa(limit)
 	}

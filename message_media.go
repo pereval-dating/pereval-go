@@ -45,7 +45,7 @@ func (s MessagesService) SendVideoNote(ctx context.Context, match string, input 
 
 func (s MessagesService) sendMedia(ctx context.Context, match, resource string, input any) (*Message, error) {
 	var out Message
-	err := s.client.do(ctx, http.MethodPost, "/v1/matches/"+url.PathEscape(match)+"/"+resource, input, &out)
+	err := s.client.do(ctx, http.MethodPost, "/v2/matches/"+url.PathEscape(match)+"/"+resource, input, &out)
 	return &out, err
 }
 
@@ -71,5 +71,5 @@ func (s MessagesService) SetLike(ctx context.Context, match, message, viewer str
 }
 
 func messagePath(match, message string) string {
-	return "/v1/matches/" + url.PathEscape(match) + "/messages/" + url.PathEscape(message)
+	return "/v2/matches/" + url.PathEscape(match) + "/messages/" + url.PathEscape(message)
 }
