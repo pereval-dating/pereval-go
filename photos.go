@@ -27,9 +27,10 @@ type PhotoCheck struct {
 	DecidedAt    *time.Time `json:"decided_at"`
 	Note         string     `json:"note"`
 	Photos       []struct {
-		URL     string `json:"url"`
-		ID      string `json:"id"`
-		Verdict string `json:"verdict"`
+		URL                  string `json:"url"`
+		ID                   string `json:"id"`
+		Verdict              string `json:"verdict"`
+		ComparisonsRemaining *int   `json:"comparisons_remaining,omitempty"`
 	} `json:"photos"`
 }
 
@@ -60,8 +61,16 @@ const maxBrowsablePhotoBytes = 15 << 20
 
 // Browse downloads an authenticated profile image and returns its MIME type.
 func (s PhotosService) Browse(ctx context.Context, viewer, peer, key string) ([]byte, string, error) {
+	return s.BrowseSize(ctx, viewer, peer, key, "")
+}
+
+// BrowseSize requests a small, medium or large profile image.
+func (s PhotosService) BrowseSize(ctx context.Context, viewer, peer, key, size string) ([]byte, string, error) {
 	c := s.client
 	path := "/v2/members/" + url.PathEscape(viewer) + "/photos/" + url.PathEscape(peer) + "/" + url.PathEscape(key)
+	if size != "" {
+		path += "?size=" + url.QueryEscape(size)
+	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.BaseURL+path, nil)
 	if err != nil {
 		return nil, "", err

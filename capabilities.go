@@ -11,6 +11,13 @@ type CapabilitiesService struct{ client *Client }
 
 // Capabilities describes the protocol, key mode and features available to this partner.
 type Capabilities struct {
+	GenderPreferences bool `json:"gender_preferences"`
+	PartnerExchange   bool `json:"partner_exchange"`
+	ProfileAttributes bool `json:"profile_attributes"`
+	AttributeMappings bool `json:"attribute_mappings"`
+	AttributeSearch   bool `json:"attribute_search"`
+	AttributeAudience bool `json:"attribute_audience"`
+
 	ChatPhotos           bool   `json:"chat_photos"`
 	ChatVoice            bool   `json:"chat_voice"`
 	ChatVideoNotes       bool   `json:"chat_video_notes"`

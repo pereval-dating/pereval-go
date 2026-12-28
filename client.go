@@ -26,6 +26,10 @@ type Config struct {
 // NewClient. Do not copy it or change settings while requests are in flight.
 type Client struct {
 	Config
+	Attributes   AttributesService
+	Audience     AudienceService
+	Reactions    ReactionsService
+	Exchange     ExchangeService
 	Members      MembersService
 	Feed         FeedService
 	Likes        LikesService
@@ -48,6 +52,10 @@ type Client struct {
 // and disabled integrations. Call Enabled before using an optional integration.
 func NewClient(cfg Config) *Client {
 	c := &Client{Config: cfg}
+	c.Attributes = AttributesService{client: c}
+	c.Audience = AudienceService{client: c}
+	c.Reactions = ReactionsService{client: c}
+	c.Exchange = ExchangeService{client: c}
 	c.Members = MembersService{client: c}
 	c.Feed = FeedService{client: c}
 	c.Likes = LikesService{client: c}
@@ -137,7 +145,7 @@ func (c *Client) request(ctx context.Context, method, path string, body, out any
 		*str = string(raw)
 		return nil
 	}
-	if out != nil {
+	if out != nil && resp.StatusCode != http.StatusNoContent {
 		return json.Unmarshal(raw, out)
 	}
 

@@ -58,6 +58,7 @@ type FeedParams struct {
 	// Deprecated: height does not affect discovery. Ignored.
 	HeightMin, HeightMax int
 	VerifiedOnly         bool
+	Background           bool
 	Lat, Lon             *float64
 	City, Country        string
 	Cursor, RequestRef   string
@@ -65,6 +66,8 @@ type FeedParams struct {
 
 // FeedPage contains profiles, the remaining allowance and the next page cursor.
 type FeedPage struct {
+	RefreshCursor  string    `json:"refresh_cursor,omitempty"`
+	Restarted      bool      `json:"restarted,omitempty"`
 	RemainingToday int       `json:"remaining_today,omitempty"`
 	Items          []Profile `json:"items"`
 	NextCursor     string    `json:"next_cursor"`
@@ -84,6 +87,9 @@ func (s FeedService) List(ctx context.Context, externalID string, f FeedParams) 
 		if v != "" {
 			q.Set(k, v)
 		}
+	}
+	if f.Background {
+		q.Set("background", "true")
 	}
 	if f.VerifiedOnly {
 		q.Set("verified_only", "true")

@@ -24,7 +24,7 @@ func (transport) RoundTrip(r *http.Request) (*http.Response, error) {
 	var body string
 	switch r.Method + " " + r.URL.RequestURI() {
 	case "GET /v2/capabilities":
-		body = `{"mode":"sandbox","protocol_version":"1.0.1"}`
+		body = `{"mode":"sandbox","protocol_version":"2.0.0"}`
 	case "POST /v2/likes":
 		body = `{"matched":true,"match_id":"match-1"}`
 	case "POST /v2/matches/match-1/messages":

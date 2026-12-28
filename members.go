@@ -3,6 +3,7 @@ package pereval
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/url"
 	"time"
@@ -43,6 +44,10 @@ type City struct {
 
 // Member is the profile submitted by the member's own platform.
 type Member struct {
+	// PreferredGenders replaces the complete list when sent with UpdatedAt.
+	PreferredGenders  []string   `json:"preferred_genders,omitempty"`
+	Recreate          bool       `json:"recreate,omitempty"`
+	DeletionID        string     `json:"deletion_id,omitempty"`
 	Videos            []Video    `json:"videos,omitempty"`
 	Consent           Consent    `json:"consent"`
 	DisplayName       string     `json:"display_name"`
@@ -113,6 +118,7 @@ func (s MembersService) Touch(ctx context.Context, externalID string) error {
 
 // MemberResult reports the assigned network ID and photo verification status.
 type MemberResult struct {
+	Ignored       bool   `json:"ignored,omitempty"`
 	NetworkID     string `json:"network_id"`
 	PhotoVerified *bool  `json:"photo_verified,omitempty"`
 	Verification  string `json:"verification,omitempty"`
@@ -143,6 +149,9 @@ type BatchResult struct {
 func (s MembersService) Upsert(ctx context.Context, externalID string, m *Member) (MemberResult, error) {
 	c := s.client
 	var out MemberResult
+	if m != nil && m.PreferredGenders != nil && len(m.PreferredGenders) == 0 {
+		return out, errors.New("pereval: preferred_genders cannot be empty")
+	}
 	err := c.do(ctx, http.MethodPut, "/v2/members/"+url.PathEscape(externalID), m, &out)
 	return out, err
 }
@@ -150,6 +159,11 @@ func (s MembersService) Upsert(ctx context.Context, externalID string, m *Member
 // UpsertBatch submits multiple profiles. Inspect each result for an item-specific error.
 func (s MembersService) UpsertBatch(ctx context.Context, members []BatchMember) ([]BatchResult, error) {
 	c := s.client
+	for _, m := range members {
+		if m.PreferredGenders != nil && len(m.PreferredGenders) == 0 {
+			return nil, errors.New("pereval: preferred_genders cannot be empty")
+		}
+	}
 	return items[BatchResult](ctx, c, http.MethodPut, "/v2/members", map[string][]BatchMember{"items": members})
 }
 
