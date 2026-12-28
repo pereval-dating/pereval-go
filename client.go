@@ -145,7 +145,14 @@ func (c *Client) request(ctx context.Context, method, path string, body, out any
 		*str = string(raw)
 		return nil
 	}
-	if out != nil && resp.StatusCode != http.StatusNoContent {
+	if resp.StatusCode == http.StatusNoContent {
+		if info, ok := out.(*deletionHeaders); ok {
+			info.id = resp.Header.Get("X-Deletion-ID")
+			info.ignored = resp.Header.Get("X-Deletion-Ignored") == "true"
+		}
+		return nil
+	}
+	if out != nil {
 		return json.Unmarshal(raw, out)
 	}
 

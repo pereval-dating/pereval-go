@@ -32,6 +32,9 @@ func (s MatchesService) ClearHistory(ctx context.Context, matchID, as string) er
 
 // Match describes the other member and whether the conversation is frozen.
 type Match struct {
+	LastMessage *Message `json:"last_message,omitempty"`
+	UnreadCount *int64   `json:"unread_count,omitempty"`
+
 	MatchID      string    `json:"match_id"`
 	With         Profile   `json:"with"`
 	CreatedAt    time.Time `json:"created_at"`

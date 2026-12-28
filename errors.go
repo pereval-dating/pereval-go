@@ -4,6 +4,11 @@ import "fmt"
 
 // Error contains the HTTP status and the partner API error code and message.
 type Error struct {
+	Field      string `json:"field,omitempty"`
+	Reason     string `json:"reason,omitempty"`
+	Subject    string `json:"subject,omitempty"`
+	DeletionID string `json:"deletion_id,omitempty"`
+
 	Status int
 	Code   string `json:"error"`
 	Msg    string `json:"message"`

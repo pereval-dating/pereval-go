@@ -14,6 +14,8 @@ type EventsService struct{ client *Client }
 
 // Event is shared by polling and webhooks. Only polling sets Seq. Decode Data according to Type.
 type Event struct {
+	LocalID string `json:"local_id,omitempty"`
+
 	Seq       int64           `json:"seq,omitempty"`
 	ID        string          `json:"id"`
 	Type      string          `json:"type"`

@@ -18,6 +18,11 @@ type Video struct {
 
 // Profile is a network profile as seen by the requesting member.
 type Profile struct {
+	PhotoPaths           []string `json:"photo_paths,omitempty"`
+	AvatarPath           string   `json:"avatar_path,omitempty"`
+	VerifiedPhotoIndexes []int    `json:"verified_photo_indexes,omitempty"`
+	LikedYou             bool     `json:"liked_you,omitempty"`
+
 	VerifiedBy      string     `json:"verified_by,omitempty"`
 	Promotion       *Promotion `json:"promotion,omitempty"`
 	NetworkID       string     `json:"network_id"`

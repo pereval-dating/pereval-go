@@ -30,8 +30,11 @@ type LikeResult struct {
 // LikeRequest sends a like or, with Super set, a superlike with an optional message.
 // Reuse ActionRef only for retries of the same action.
 type LikeRequest struct {
-	From      string `json:"from"`
-	To        string `json:"to"`
+	LocalID   string `json:"local_id,omitempty"`
+	NetworkID string `json:"network_id,omitempty"`
+
+	From      string `json:"from,omitempty"`
+	To        string `json:"to,omitempty"`
 	Super     bool   `json:"super,omitempty"`
 	Message   string `json:"message,omitempty"`
 	ActionRef string `json:"-"`
@@ -80,6 +83,8 @@ type Pair struct {
 
 // IncomingLike describes a pending like received by a local member.
 type IncomingLike struct {
+	Super bool `json:"super,omitempty"`
+
 	From    Profile   `json:"from"`
 	LikedAt time.Time `json:"liked_at"`
 }

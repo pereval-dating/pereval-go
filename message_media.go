@@ -8,7 +8,8 @@ import (
 
 // PhotoMessageRequest holds a JPEG attachment and optional caption.
 type PhotoMessageRequest struct {
-	From            string `json:"from"`
+	LocalID         string `json:"local_id,omitempty"`
+	From            string `json:"from,omitempty"`
 	ClientMessageID string `json:"client_message_id"`
 	JPEG            []byte `json:"photo_jpeg"`
 	Text            string `json:"text,omitempty"`
@@ -17,7 +18,8 @@ type PhotoMessageRequest struct {
 
 // VoiceMessageRequest holds a WebM, Ogg or MP4 recording.
 type VoiceMessageRequest struct {
-	From            string `json:"from"`
+	LocalID         string `json:"local_id,omitempty"`
+	From            string `json:"from,omitempty"`
 	ClientMessageID string `json:"client_message_id"`
 	Audio           []byte `json:"audio"`
 	ReplyTo         string `json:"reply_to,omitempty"`
@@ -25,7 +27,8 @@ type VoiceMessageRequest struct {
 
 // VideoNoteRequest holds a WebM or MP4 video with audio.
 type VideoNoteRequest struct {
-	From            string `json:"from"`
+	LocalID         string `json:"local_id,omitempty"`
+	From            string `json:"from,omitempty"`
 	ClientMessageID string `json:"client_message_id"`
 	Video           []byte `json:"video"`
 	ReplyTo         string `json:"reply_to,omitempty"`
