@@ -13,6 +13,10 @@ type MessagesService struct{ client *Client }
 
 // Message includes the text as shown to the viewer and any available original.
 type Message struct {
+	MessageID string `json:"message_id,omitempty"`
+	MatchID   string `json:"match_id,omitempty"`
+	Outgoing  bool   `json:"outgoing,omitempty"`
+
 	HasPhoto        bool       `json:"has_photo,omitempty"`
 	VoiceDurationMS int        `json:"voice_duration_ms,omitempty"`
 	VideoDurationMS int        `json:"video_duration_ms,omitempty"`
@@ -36,7 +40,8 @@ type Message struct {
 type SendRequest struct {
 	ReplyTo         string `json:"reply_to,omitempty"`
 	MatchID         string `json:"-"`
-	From            string `json:"from"`
+	LocalID         string `json:"local_id,omitempty"`
+	From            string `json:"from,omitempty"`
 	Text            string `json:"text"`
 	ClientMessageID string `json:"client_message_id,omitempty"`
 }

@@ -145,6 +145,12 @@ Pass a context first. Use an empty string for an optional partner ID or feed req
 
 Use `Likes.Page`, `Matches.Page` and `Messages.Page` with query parameters to keep the full response, including pagination cursors. Use `Members.RemoveWithOptions` for guarded member removal, `Likes.WithdrawWithOptions` and `Likes.UndoDislikeWithOptions` for `include=profile`, `Likes.DislikePartial` for per-item results and `Photos.BrowseSize` for image sizes.
 
+### Guarded deletion and return
+
+Use `Members.RemoveWithOptions` with `reason`, `network_id` and `requested_at`. Keep those values stable across retries. The SDK maps the HTTP 204 headers to `ignored: true` if a guard failed, or `deletion_id` if deletion succeeded. Custom transports must preserve response headers. Save the deletion ID. It can also be available on a `member_deleted` error as `Error.DeletionID`.
+
+Only send `recreate: true` with that ID after the member has explicitly chosen to register again. A successful upsert with `resume_required: true` still leaves the profile hidden. Check each batch item separately. Use the returned `photo_paths` only for the authorized viewer.
+
 ## API 2.0.0
 
 Check the platform’s integration settings with `client.Integration.Get(ctx)` and the viewer’s

@@ -296,12 +296,26 @@ func (s MessagesService) Page(ctx context.Context, matchID string, filters url.V
 	return out, err
 }
 
-// RemoveWithOptions returns the full response. Supports network_id, requested_at and reason.
+type deletionHeaders struct {
+	id      string
+	ignored bool
+}
+
+// RemoveWithOptions accepts network_id, requested_at and reason. A 204 response
+// carries either deletion_id or ignored=true in the deletion headers.
 func (s MembersService) RemoveWithOptions(ctx context.Context, localID string, filters url.Values) (map[string]any, error) {
 	path := "/v2/members/" + url.PathEscape(localID) + "?" + filters.Encode()
-	var out map[string]any
-	err := s.client.do(ctx, http.MethodDelete, path, nil, &out)
-	return out, err
+	var info deletionHeaders
+	if err := s.client.do(ctx, http.MethodDelete, path, nil, &info); err != nil {
+		return nil, err
+	}
+	result := map[string]any{}
+	if info.ignored {
+		result["ignored"] = true
+	} else if info.id != "" {
+		result["deletion_id"] = info.id
+	}
+	return result, nil
 }
 
 // WithdrawWithOptions returns the full response. Supports local_id and include=profile.

@@ -135,3 +135,48 @@ func TestPartnerOptions(t *testing.T) {
 		t.Fatal("empty list silently skipped")
 	}
 }
+
+func TestDeletionHeadersAndMemberRecovery(t *testing.T) {
+	ctx := context.Background()
+	for _, tc := range []struct {
+		header, value, key string
+		want               any
+	}{
+		{"X-Deletion-Ignored", "true", "ignored", true},
+		{"X-Deletion-ID", "del", "deletion_id", "del"},
+	} {
+		c := fixture(t, "DELETE", "/v2/members/001?reason=account_deleted", 204, "", nil)
+		rt := c.HTTP.Transport
+		c.HTTP.Transport = transport(func(r *http.Request) (*http.Response, error) {
+			resp, err := rt.RoundTrip(r)
+			resp.Header.Set(tc.header, tc.value)
+			return resp, err
+		})
+		result, err := c.Members.RemoveWithOptions(ctx, "001", url.Values{"reason": {"account_deleted"}})
+		if err != nil || result[tc.key] != tc.want || len(result) != 1 {
+			t.Fatal(result, err)
+		}
+	}
+	c := fixture(t, "PUT", "/v2/members/001", 409, `{"error":"member_deleted","deletion_id":"del","field":"birth_date","reason":"required","subject":"sender"}`, nil)
+	_, err := c.Members.Upsert(ctx, "001", &Member{})
+	e, ok := err.(*Error)
+	if !ok || e.DeletionID != "del" || e.Field != "birth_date" || e.Reason != "required" || e.Subject != "sender" {
+		t.Fatal(err)
+	}
+	c = fixture(t, "PUT", "/v2/members/001", 200, `{"resume_required":true,"network_id":"n"}`, nil)
+	result, err := c.Members.Upsert(ctx, "001", &Member{})
+	if err != nil || !result.ResumeRequired {
+		t.Fatal(result, err)
+	}
+}
+
+func TestProfileAndChatResponseFields(t *testing.T) {
+	var p Profile
+	if err := json.Unmarshal([]byte(`{"avatar_path":"a","photo_paths":["a"],"verified_photo_indexes":[0],"liked_you":true}`), &p); err != nil || p.AvatarPath != "a" || !p.LikedYou || len(p.PhotoPaths) != 1 || len(p.VerifiedPhotoIndexes) != 1 {
+		t.Fatal(p, err)
+	}
+	var m Match
+	if err := json.Unmarshal([]byte(`{"unread_count":0,"last_message":{"outgoing":true,"match_id":"match","message_id":"msg"}}`), &m); err != nil || m.UnreadCount == nil || m.LastMessage == nil || !m.LastMessage.Outgoing || m.LastMessage.MatchID != "match" || m.LastMessage.MessageID != "msg" {
+		t.Fatal(m, err)
+	}
+}

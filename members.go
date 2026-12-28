@@ -118,6 +118,8 @@ func (s MembersService) Touch(ctx context.Context, externalID string) error {
 
 // MemberResult reports the assigned network ID and photo verification status.
 type MemberResult struct {
+	ResumeRequired bool `json:"resume_required,omitempty"`
+
 	Ignored       bool   `json:"ignored,omitempty"`
 	NetworkID     string `json:"network_id"`
 	PhotoVerified *bool  `json:"photo_verified,omitempty"`
@@ -133,6 +135,10 @@ type BatchMember struct {
 
 // BatchError describes a single failed item in a successful batch response.
 type BatchError struct {
+	Field      string `json:"field,omitempty"`
+	Reason     string `json:"reason,omitempty"`
+	DeletionID string `json:"deletion_id,omitempty"`
+
 	Code    string `json:"code"`
 	Message string `json:"message"`
 }
