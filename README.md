@@ -6,17 +6,16 @@
 [API documentation](https://pereval.dating/en/docs/) · [API reference](https://pereval.dating/en/docs/reference/)
 
 Build a dating network integration with the [Pereval partner API](https://pereval.dating/en/docs/).
-The SDK covers HTTP operations in API 2.3.0.
 It handles HTTP requests, webhook verification and response decoding. Your application owns consent, storage, retries and scheduling.
 
-This checkout covers all **88 HTTP operations** in the [API 2.3.0 specification](https://pereval.dating/openapi.yaml), including the optional commerce pilot. Use the source checkout for sandbox testing until the release is published. Pin a reviewed commit or lockfile for reproducible builds.
+Version 2.3.0 covers all **88 HTTP operations** in the [API specification](https://pereval.dating/openapi.yaml), including the optional commerce pilot. Check capabilities with your sandbox key before enabling optional features.
 
 ## Get started
 
 Install the SDK with Go 1.23 or later.
 
 ```sh
-go get github.com/pereval-dating/pereval-go/v2@main
+go get github.com/pereval-dating/pereval-go/v2@v2.3.0
 ```
 
 Import the module as `pereval`. For production, use the latest stable Go release.
