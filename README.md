@@ -6,15 +6,17 @@
 [API documentation](https://pereval.dating/en/docs/) · [API reference](https://pereval.dating/en/docs/reference/)
 
 Build a dating network integration with the [Pereval partner API](https://pereval.dating/en/docs/).
-The SDK covers HTTP operations in protocol 2.0.0.
+The SDK covers HTTP operations in API 2.3.0.
 It handles HTTP requests, webhook verification and response decoding. Your application owns consent, storage, retries and scheduling.
+
+This checkout covers all **88 HTTP operations** in the [API 2.3.0 specification](https://pereval.dating/openapi.yaml), including the optional commerce pilot. Use the source checkout for sandbox testing until the release is published. Pin a reviewed commit or lockfile for reproducible builds.
 
 ## Get started
 
 Install the SDK with Go 1.23 or later.
 
 ```sh
-go get github.com/pereval-dating/pereval-go/v2@v2.0.0
+go get github.com/pereval-dating/pereval-go/v2@main
 ```
 
 Import the module as `pereval`. For production, use the latest stable Go release.
@@ -99,6 +101,49 @@ Use a custom `Logger`, `LoggerFunc`, or any slog handler. Logs contain method, s
 (zero for transport failure), level and elapsed time to response headers. No URL, payload,
 credential or error text is logged. The callback runs synchronously, so queue slow log writes.
 
+
+## New in API 2.3.0
+
+Try the [attribute feed example](examples/attributes/main.go) with a sandbox API origin in `PEREVAL_ORIGIN`, a test key in `PEREVAL_API_KEY` and an existing local member ID in `PEREVAL_LOCAL_ID`. It prints the catalog revision and number of profiles. Requesting a feed may use the sandbox quota.
+
+The base `protocol_version` remains `2.0.0`. Check capabilities per key. A platform without extra fields can keep using the ordinary feed.
+
+- With `gender_preferences`, include `updated_at` when changing `preferred_genders`. Omitting the list on an update preserves the existing choice.
+- With `profile_attributes`, publish a catalog before submitting answers. Use `attribute_mappings` for explicitly reviewed conversions and `attribute_search` for search conditions. A display label alone never establishes a match.
+- With `attribute_audience`, partner and member restrictions both apply. Conditions on unknown values must use `unknown: "exclude"`. Disable liking for cards with `can_like: false`. Never retry by silently dropping a restriction.
+- With `partner_exchange`, both sides must allow exchange. Review the impact before confirming closures. Process `like.withdrawn` and `match.closed` even if your local cache still shows the pair.
+- For replacement writes, fetch the revision, edit the complete set and send it back. On HTTP 409, re-read and resolve the conflict. On 503 `not_ready`, wait before retrying. Keep the same `operation_id` for retries of one reaction and retrieve its receipt after a timeout.
+
+Pass a context first. Use an empty string for an optional partner ID or feed request reference. Use non-nil empty slices for explicit empty lists.
+
+| Client method | HTTP operation |
+| --- | --- |
+| `Attributes.Definitions(ctx)` | `GET /v2/integration/attribute-definitions` |
+| `Attributes.Catalogs(ctx, partnerID)` | `GET /v2/integration/attribute-catalogs` |
+| `Attributes.GetCatalog(ctx)` | `GET /v2/integration/attributes` |
+| `Attributes.SetCatalog(ctx, input)` | `PUT /v2/integration/attributes` |
+| `Attributes.GetMappings(ctx)` | `GET /v2/integration/attribute-mappings` |
+| `Attributes.SetMappings(ctx, input)` | `PUT /v2/integration/attribute-mappings` |
+| `Attributes.Preview(ctx, input)` | `POST /v2/integration/attribute-mappings/preview` |
+| `Attributes.GetAnswers(ctx, localID)` | `GET /v2/members/{local_id}/attributes` |
+| `Attributes.SetAnswers(ctx, localID, input)` | `PUT /v2/members/{local_id}/attributes` |
+| `Attributes.Feed(ctx, localID, input, requestRef)` | `POST /v2/members/{local_id}/attribute-feed` |
+| `Audience.GetPartner(ctx)` | `GET /v2/integration/audience` |
+| `Audience.SetPartner(ctx, input)` | `PUT /v2/integration/audience` |
+| `Audience.GetMember(ctx, localID)` | `GET /v2/members/{local_id}/audience` |
+| `Audience.SetMember(ctx, localID, input)` | `PUT /v2/members/{local_id}/audience` |
+| `Exchange.Get(ctx)` | `GET /v2/integration/exchange` |
+| `Exchange.Set(ctx, input)` | `PUT /v2/integration/exchange` |
+| `Reactions.Submit(ctx, input)` | `POST /v2/reaction-operations` |
+| `Reactions.Receipt(ctx, id)` | `GET /v2/reaction-operations/{id}` |
+| `Members.Summaries(ctx, filters)` | `GET /v2/members` |
+| `Members.Status(ctx, localID)` | `GET /v2/members/{local_id}/status` |
+| `Members.Counters(ctx, localID)` | `GET /v2/members/{local_id}/counters` |
+| `Likes.Incoming(ctx, localID, networkID)` | `GET /v2/members/{local_id}/likes/{network_id}` |
+| `Matches.Get(ctx, matchID, localID)` | `GET /v2/matches/{match_id}` |
+| `Photos.Dispute(ctx, id)` | `POST /v2/photo-checks/{id}/dispute` |
+
+Use `Likes.Page`, `Matches.Page` and `Messages.Page` with query parameters to keep the full response, including pagination cursors. Use `Members.RemoveWithOptions` for guarded member removal, `Likes.WithdrawWithOptions` and `Likes.UndoDislikeWithOptions` for `include=profile`, `Likes.DislikePartial` for per-item results and `Photos.BrowseSize` for image sizes.
 
 ## API 2.0.0
 
