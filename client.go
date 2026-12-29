@@ -27,6 +27,7 @@ type Config struct {
 type Client struct {
 	Config
 	Attributes   AttributesService
+	Actions      ActionsService
 	Audience     AudienceService
 	Reactions    ReactionsService
 	Exchange     ExchangeService
@@ -53,6 +54,7 @@ type Client struct {
 func NewClient(cfg Config) *Client {
 	c := &Client{Config: cfg}
 	c.Attributes = AttributesService{client: c}
+	c.Actions = ActionsService{client: c}
 	c.Audience = AudienceService{client: c}
 	c.Reactions = ReactionsService{client: c}
 	c.Exchange = ExchangeService{client: c}
@@ -93,7 +95,7 @@ func (c *Client) do(ctx context.Context, method, path string, body, out any) err
 	return c.request(ctx, method, path, body, out, false)
 }
 
-func (c *Client) request(ctx context.Context, method, path string, body, out any, order bool, extra ...http.Header) error {
+func (c *Client) request(ctx context.Context, method, path string, body, out any, spending bool, extra ...http.Header) error {
 	var rd io.Reader
 	if body != nil {
 		b, err := json.Marshal(body)
@@ -120,7 +122,7 @@ func (c *Client) request(ctx context.Context, method, path string, body, out any
 	if hc == nil {
 		hc = &http.Client{Timeout: 20 * time.Second}
 	}
-	if order {
+	if spending {
 		req.Header.Set("X-Commerce-Key", c.CommerceKey)
 	}
 	client := *hc
@@ -140,6 +142,9 @@ func (c *Client) request(ctx context.Context, method, path string, body, out any
 		_ = json.Unmarshal(raw, e)
 
 		return e
+	}
+	if (path == "/v2/commerce/superlikes" || path == "/v2/commerce/superlikes/resolve") && resp.StatusCode != http.StatusOK {
+		return errors.New("pereval: expected HTTP 200 for a superlike receipt")
 	}
 	if str, ok := out.(*string); ok {
 		*str = string(raw)

@@ -30,6 +30,8 @@ type LikeResult struct {
 // LikeRequest sends a like or, with Super set, a superlike with an optional message.
 // Reuse ActionRef only for retries of the same action.
 type LikeRequest struct {
+	RequireMessageVisibility string `json:"require_message_visibility,omitempty"`
+
 	LocalID   string `json:"local_id,omitempty"`
 	NetworkID string `json:"network_id,omitempty"`
 
@@ -103,4 +105,35 @@ func (s LikesService) List(ctx context.Context, member string, limit int) ([]Inc
 		path += "?limit=" + strconv.Itoa(limit)
 	}
 	return items[IncomingLike](ctx, c, http.MethodGet, path, nil)
+}
+
+// IncomingLikesPage contains current profiles and permissions for the recipient.
+type IncomingLikesPage struct {
+	Items      []IncomingLike `json:"items"`
+	NextCursor string         `json:"next_cursor,omitempty"`
+	Total      int            `json:"total"`
+}
+
+// IncomingPage fetches current incoming likes. Use an empty cursor for the
+// first page and stop when NextCursor is empty. Limit zero uses the API default.
+func (s LikesService) IncomingPage(ctx context.Context, localID string, limit int, cursor string) (*IncomingLikesPage, error) {
+	if localID == "" || localID == "." || localID == ".." {
+		return nil, errors.New("pereval: invalid path segment")
+	}
+	query := url.Values{"direction": {"incoming"}}
+	if limit != 0 {
+		query.Set("limit", strconv.Itoa(limit))
+	}
+	if cursor != "" {
+		query.Set("cursor", cursor)
+	}
+	path := "/v2/members/" + url.PathEscape(localID) + "/likes?" + query.Encode()
+	var page IncomingLikesPage
+	if err := s.client.do(ctx, http.MethodGet, path, nil, &page); err != nil {
+		return nil, err
+	}
+	if page.Items == nil {
+		return nil, errors.New("pereval: missing incoming likes")
+	}
+	return &page, nil
 }

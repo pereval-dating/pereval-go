@@ -48,3 +48,20 @@ func TestDislikeBatch(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestIncomingPageActions(t *testing.T) {
+	ctx := context.Background()
+	c := fixture(t, "GET", "/v2/members/a/likes?cursor=a%2Bb&direction=incoming&limit=100", 200, `{"total":102,"next_cursor":"end","items":[{"super":true,"from":{"network_id":"n","actions":{"like":{"enabled":false},"superlike":{"enabled":true,"message_visibility":"unknown"}}}}]}`, nil)
+	p, err := c.Likes.IncomingPage(ctx, "a", 100, "a+b")
+	if err != nil || p.Total != 102 || p.NextCursor != "end" || len(p.Items) != 1 || !p.Items[0].Super || p.Items[0].From.Actions == nil || p.Items[0].From.Actions.Like.Enabled || !p.Items[0].From.Actions.Superlike.Enabled {
+		t.Fatal(p, err)
+	}
+	c = fixture(t, "GET", "/v2/members/a/likes?direction=incoming", 200, `{"total":0,"items":[]}`, nil)
+	if p, err = c.Likes.IncomingPage(ctx, "a", 0, ""); err != nil || len(p.Items) != 0 {
+		t.Fatal(p, err)
+	}
+	c = fixture(t, "GET", "/v2/members/a/likes?direction=incoming", 200, `{"total":1}`, nil)
+	if _, err = c.Likes.IncomingPage(ctx, "a", 0, ""); err == nil {
+		t.Fatal("missing items accepted")
+	}
+}

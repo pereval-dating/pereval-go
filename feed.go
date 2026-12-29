@@ -2,9 +2,11 @@ package pereval
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/url"
 	"strconv"
+	"strings"
 )
 
 // FeedService fetches candidate profiles for a member.
@@ -44,7 +46,8 @@ type Profile struct {
 	ArrangementRole string     `json:"-"` // Deprecated: ignored by the network.
 	HeightCM        *int       `json:"height_cm,omitempty"`
 
-	SuperLike *SuperLike `json:"super_like,omitempty"`
+	Actions   *PairActions `json:"actions,omitempty"`
+	SuperLike *SuperLike   `json:"super_like,omitempty"`
 }
 
 // Partner identifies the platform that owns a profile.
@@ -55,11 +58,15 @@ type Partner struct {
 
 // FeedParams selects nearby or world profiles. Supply both coordinates or neither.
 type FeedParams struct {
-	AgeMin, AgeMax           int
-	Intent, Language, Gender string
-	Limit                    int
-	Scope                    string
-	RadiusKM                 int
+	AgeMin, AgeMax int
+	// Deprecated: use Attributes.Feed with Conditions. A non-empty value returns ErrIntentRemoved.
+	Intent           string
+	Language, Gender string
+	// Countries restricts world search. Leave nil for all countries.
+	Countries []string
+	Limit     int
+	Scope     string
+	RadiusKM  int
 	// Deprecated: height does not affect discovery. Ignored.
 	HeightMin, HeightMax int
 	VerifiedOnly         bool
@@ -78,20 +85,44 @@ type FeedPage struct {
 	NextCursor     string    `json:"next_cursor"`
 }
 
+// ErrIntentRemoved prevents a retired filter from silently broadening a search.
+var ErrIntentRemoved = errors.New("pereval: intent was removed, use conditions in Attributes.Feed (attribute-feed)")
+
 // List returns a page of profiles for a local external ID.
 func (s FeedService) List(ctx context.Context, externalID string, f FeedParams) (FeedPage, error) {
 	c := s.client
 	var out FeedPage
-	q := url.Values{"limit": {strconv.Itoa(f.Limit)}, "scope": {f.Scope}}
+	if f.Intent != "" {
+		return out, ErrIntentRemoved
+	}
+	if f.Countries != nil && len(f.Countries) == 0 {
+		return out, errors.New("pereval: countries must not be empty")
+	}
+	q := url.Values{}
+	if f.Limit != 0 {
+		q.Set("limit", strconv.Itoa(f.Limit))
+	}
+	// An explicitly empty scope would override the filters stored in a cursor.
+	if f.Scope != "" {
+		q.Set("scope", f.Scope)
+	}
 	for k, v := range map[string]int{"age_min": f.AgeMin, "age_max": f.AgeMax, "radius_km": f.RadiusKM} {
 		if v > 0 {
 			q.Set(k, strconv.Itoa(v))
 		}
 	}
-	for k, v := range map[string]string{"intent": f.Intent, "language": f.Language, "gender": f.Gender} {
+	for k, v := range map[string]string{"language": f.Language, "gender": f.Gender} {
 		if v != "" {
 			q.Set(k, v)
 		}
+	}
+	if f.Countries != nil {
+		for _, code := range f.Countries {
+			if strings.Contains(code, ",") {
+				return out, errors.New("pereval: supply one country code per element")
+			}
+		}
+		q.Set("countries", strings.Join(f.Countries, ","))
 	}
 	if f.Background {
 		q.Set("background", "true")

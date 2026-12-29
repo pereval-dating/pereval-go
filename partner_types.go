@@ -158,9 +158,11 @@ type AudienceRule struct {
 	// Mode accepts strict, invite, view_only.
 	Mode string `json:"mode"`
 	// Until accepts match, conversation, continuous.
-	Until         string   `json:"until"`
-	VerifiedPhoto *bool    `json:"verified_photo,omitempty"`
-	Countries     []string `json:"countries,omitempty"`
+	Until           string   `json:"until"`
+	VerifiedPhoto   *bool    `json:"verified_photo,omitempty"`
+	Countries       []string `json:"countries,omitempty"`
+	MemberCountries []string `json:"member_countries,omitempty"`
+	SameCountry     *bool    `json:"same_country,omitempty"`
 	// Genders accepts male, female.
 	Genders    []string            `json:"genders,omitempty"`
 	OwnerFirst *bool               `json:"owner_first,omitempty"`
@@ -214,6 +216,8 @@ type AttributeAnswers struct {
 
 // AttributeFeedRequest holds JSON search conditions. The zero value requests the default page.
 type AttributeFeedRequest struct {
+	Countries []string `json:"countries,omitempty"`
+
 	Locale string `json:"locale,omitempty"`
 	Cursor string `json:"cursor,omitempty"`
 	Limit  *int64 `json:"limit,omitempty"`
