@@ -10,6 +10,9 @@ type IntegrationService struct{ client *Client }
 
 // Integration is the platform's declaration for its current environment.
 type Integration struct {
+	Likes      *ReactionSetting `json:"likes,omitempty"`
+	Superlikes *ReactionSetting `json:"superlikes,omitempty"`
+
 	ProtocolVersion *string         `json:"integration_protocol_version"`
 	Capabilities    map[string]bool `json:"capabilities"`
 }
@@ -17,6 +20,9 @@ type Integration struct {
 // IntegrationUpdate changes only supplied fields. Use a nil pointer stored in
 // ProtocolVersion to send JSON null and clear a previously declared version.
 type IntegrationUpdate struct {
+	Likes      *ReactionSetting `json:"likes,omitempty"`
+	Superlikes *ReactionSetting `json:"superlikes,omitempty"`
+
 	ProtocolVersion **string        `json:"integration_protocol_version,omitempty"`
 	Capabilities    map[string]bool `json:"capabilities,omitempty"`
 }

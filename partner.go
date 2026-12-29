@@ -107,6 +107,9 @@ func (s AttributesService) Feed(ctx context.Context, localID string, input Attri
 		return nil, errors.New("pereval: invalid path segment")
 	}
 	path := "/v2/members/" + url.PathEscape(localID) + "/attribute-feed"
+	if input.Countries != nil && len(input.Countries) == 0 {
+		return nil, errors.New("pereval: countries must not be empty")
+	}
 	var out AttributeFeedPage
 	headers := make(http.Header)
 	if requestRef != "" {

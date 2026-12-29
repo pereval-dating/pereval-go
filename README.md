@@ -8,14 +8,14 @@
 Build a dating network integration with the [Pereval partner API](https://pereval.dating/en/docs/).
 It handles HTTP requests, webhook verification and response decoding. Your application owns consent, storage, retries and scheduling.
 
-Version 2.3.0 covers all **88 HTTP operations** in the [API specification](https://pereval.dating/openapi.yaml), including the optional commerce pilot. Check capabilities with your sandbox key before enabling optional features.
+Version 2.4.0 covers all **92 HTTP operations** in the [API specification](https://pereval.dating/openapi.yaml), including the optional commerce pilot. Check capabilities with your sandbox key before enabling optional features.
 
 ## Get started
 
 Install the SDK with Go 1.23 or later.
 
 ```sh
-go get github.com/pereval-dating/pereval-go/v2@v2.3.0
+go get github.com/pereval-dating/pereval-go/v2@v2.4.0
 ```
 
 Import the module as `pereval`. For production, use the latest stable Go release.
@@ -68,7 +68,7 @@ From a checkout, each command uses local fixtures by default. No account is requ
 | Likes, Matches, Messages | Record reactions, manage matches and exchange messages |
 | Moderation | Block or report a member |
 | Webhooks, Events | Receive signed notifications or poll for events |
-| Commerce | Check availability, request quotes and place orders |
+| Commerce | Request quotes, place orders, send and resolve paid superlikes |
 | MCP | Make JSON-RPC calls and inspect the tool result, including `isError` |
 
 Use `go doc MembersService` or `go doc MessagesService.Send` to inspect signatures.
@@ -101,7 +101,22 @@ Use a custom `Logger`, `LoggerFunc`, or any slog handler. Logs contain method, s
 credential or error text is logged. The callback runs synchronously, so queue slow log writes.
 
 
-## New in API 2.3.0
+## New in API 2.4.0
+
+See the [example](examples/actions/main.go) for a country search and per-member reaction settings. Check the capabilities of the partner key on every serving replica before enabling new options. Older servers can ignore new fields.
+
+- With `world_countries`, use `scope=world` and `countries` (for example, DE and FR) on either feed. Start with a new cursor when changing or clearing the search. With `audience_geography`, a rule can check the visitor's `countries`, the owner's `member_countries`, or `same_country` (false requires different known countries). Combine separate rules to restrict both sides.
+- The legacy feed filter `intent` has been removed. A nonempty value fails locally. Use `conditions` on the attribute feed for search. Profile `intents` remain display badges.
+- With `pair_actions`, configure platform defaults via integration updates. Within `likes` and `superlikes`, `enabled` controls receiving and `send_enabled` controls sending. Read `Actions.GetMember` and replace overrides with `Actions.SetMember` using the returned network ID and revision. An empty actions object resets overrides. Re-read after a conflict.
+- Check `actions.like.enabled` and `actions.superlike.enabled` independently on fresh profiles. Availability does not imply a sufficient balance. Before attaching a note, inspect `message_visibility`. For guaranteed timing send `require_message_visibility` with `before_match` or `after_match`. On 422 `action_unavailable`, refresh the card. Never silently weaken the requirement or change the reaction.
+
+Use `Likes.IncomingPage(ctx, localID, limit, cursor)` to read typed incoming profiles with `From.Actions`. Always refresh before display. For the next country search page pass only the cursor and optional limit to retain all filters.
+
+### Server-side paid superlikes
+
+With `commerce_superlikes` and a spending key, use `Commerce.SendSuperlike` with `super: true` and a durable, unique action reference. Reuse it only for the identical request. Never fall back to ordinary likes. For an uncertain result, stop sending and call `Commerce.ResolveSuperlike` with that reference. This finalizes the operation. An absent send becomes permanently cancelled and late delivery is blocked. Settle the reservation once on `applied`, even when `matched` is false. Release it only on confirmed `cancelled`. If resolution fails or the response is invalid, keep the reservation and retry resolution with the same reference. Never resolve a legacy like.
+
+## API 2.3.0 features
 
 Try the [attribute feed example](examples/attributes/main.go) with a sandbox API origin in `PEREVAL_ORIGIN`, a test key in `PEREVAL_API_KEY` and an existing local member ID in `PEREVAL_LOCAL_ID`. It prints the catalog revision and number of profiles. Requesting a feed may use the sandbox quota.
 

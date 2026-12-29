@@ -35,7 +35,7 @@ func fixture(t *testing.T, method, path string, status int, response string, che
 		if r.Method != method || r.URL.RequestURI() != path || r.Header.Get("Authorization") != auth {
 			t.Fatalf("unexpected %s %s", r.Method, r.URL)
 		}
-		if (path == "/v2/commerce/orders") != (r.Header.Get("X-Commerce-Key") == "test-commerce") {
+		if (path == "/v2/commerce/orders" || path == "/v2/commerce/superlikes" || path == "/v2/commerce/superlikes/resolve") != (r.Header.Get("X-Commerce-Key") == "test-commerce") {
 			t.Fatal("incorrect commerce header")
 		}
 		if check != nil {
