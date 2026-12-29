@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.4.0 — Unreleased
+## 2.4.0 — 2026-12-29
 
 - Cover all 92 HTTP operations in API 2.4.0, including reading and replacing member reaction settings and sending and resolving paid superlikes.
 - Add typed incoming like pages and omit an empty scope when continuing a country search by cursor.
