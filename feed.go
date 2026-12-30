@@ -20,31 +20,36 @@ type Video struct {
 
 // Profile is a network profile as seen by the requesting member.
 type Profile struct {
-	PhotoPaths           []string `json:"photo_paths,omitempty"`
-	AvatarPath           string   `json:"avatar_path,omitempty"`
-	VerifiedPhotoIndexes []int    `json:"verified_photo_indexes,omitempty"`
-	LikedYou             bool     `json:"liked_you,omitempty"`
+	PhotoPaths []string `json:"photo_paths,omitempty"`
+	AvatarPath string   `json:"avatar_path,omitempty"`
+	// VerifiedPhotoIndexes are zero-based in the visible photos, excluding videos.
+	// A partial selfie match can provide indexes without an overall mark.
+	VerifiedPhotoIndexes []int `json:"verified_photo_indexes,omitempty"`
+	LikedYou             bool  `json:"liked_you,omitempty"`
 
-	VerifiedBy      string     `json:"verified_by,omitempty"`
-	Promotion       *Promotion `json:"promotion,omitempty"`
-	NetworkID       string     `json:"network_id"`
-	Partner         Partner    `json:"partner"`
-	DisplayName     string     `json:"display_name"`
-	Age             int        `json:"age"`
-	Gender          string     `json:"gender"`
-	City            string     `json:"city"`
-	Country         string     `json:"country,omitempty"`
-	DistanceKM      *int       `json:"distance_km,omitempty"`
-	Languages       []string   `json:"languages"`
-	Bio             string     `json:"bio"`
-	BioOriginal     string     `json:"bio_original,omitempty"`
-	BioTranslated   bool       `json:"bio_translated"`
-	Photos          []string   `json:"photos"`
-	Videos          []Video    `json:"videos,omitempty"`
-	PhotoVerified   bool       `json:"photo_verified"`
-	Intents         []string   `json:"intents"`
-	ArrangementRole string     `json:"-"` // Deprecated: ignored by the network.
-	HeightCM        *int       `json:"height_cm,omitempty"`
+	// VerificationSource is "partner" or "pereval" for a current mark.
+	// An older API may omit it. VerifiedBy is the legacy partner-only field.
+	VerificationSource string     `json:"verification_source,omitempty"`
+	VerifiedBy         string     `json:"verified_by,omitempty"`
+	Promotion          *Promotion `json:"promotion,omitempty"`
+	NetworkID          string     `json:"network_id"`
+	Partner            Partner    `json:"partner"`
+	DisplayName        string     `json:"display_name"`
+	Age                int        `json:"age"`
+	Gender             string     `json:"gender"`
+	City               string     `json:"city"`
+	Country            string     `json:"country,omitempty"`
+	DistanceKM         *int       `json:"distance_km,omitempty"`
+	Languages          []string   `json:"languages"`
+	Bio                string     `json:"bio"`
+	BioOriginal        string     `json:"bio_original,omitempty"`
+	BioTranslated      bool       `json:"bio_translated"`
+	Photos             []string   `json:"photos"`
+	Videos             []Video    `json:"videos,omitempty"`
+	PhotoVerified      bool       `json:"photo_verified"`
+	Intents            []string   `json:"intents"`
+	ArrangementRole    string     `json:"-"` // Deprecated: ignored by the network.
+	HeightCM           *int       `json:"height_cm,omitempty"`
 
 	Actions   *PairActions `json:"actions,omitempty"`
 	SuperLike *SuperLike   `json:"super_like,omitempty"`
@@ -144,7 +149,7 @@ func (s FeedService) List(ctx context.Context, externalID string, f FeedParams) 
 		q.Set("cursor", f.Cursor)
 	}
 	path := "/v2/members/" + url.PathEscape(externalID) + "/feed?" + q.Encode()
-	headers := make(http.Header)
+	headers := profileCardHeaders(ctx)
 	if f.RequestRef != "" {
 		headers.Set("X-Feed-Request-Ref", f.RequestRef)
 	}

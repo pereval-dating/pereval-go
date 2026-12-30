@@ -164,11 +164,11 @@ func (c *Client) request(ctx context.Context, method, path string, body, out any
 	return nil
 }
 
-func items[T any](ctx context.Context, c *Client, method, path string, body any) ([]T, error) {
+func items[T any](ctx context.Context, c *Client, method, path string, body any, extra ...http.Header) ([]T, error) {
 	var out struct {
 		Items []T `json:"items"`
 	}
-	if err := c.do(ctx, method, path, body, &out); err != nil {
+	if err := c.request(ctx, method, path, body, &out, false, extra...); err != nil {
 		return nil, err
 	}
 	return out.Items, nil

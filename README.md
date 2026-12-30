@@ -8,14 +8,14 @@
 Build a dating network integration with the [Pereval partner API](https://pereval.dating/en/docs/).
 It handles HTTP requests, webhook verification and response decoding. Your application owns consent, storage, retries and scheduling.
 
-Version 2.4.0 covers all **92 HTTP operations** in the [API specification](https://pereval.dating/openapi.yaml), including the optional commerce pilot. Check capabilities with your sandbox key before enabling optional features.
+Version 2.5.0 covers all **92 HTTP operations** in the [API specification](https://pereval.dating/openapi.yaml), including the optional commerce pilot. Check capabilities with your sandbox key before enabling optional features.
 
 ## Get started
 
 Install the SDK with Go 1.23 or later.
 
 ```sh
-go get github.com/pereval-dating/pereval-go/v2@v2.4.0
+go get github.com/pereval-dating/pereval-go/v2@v2.5.0
 ```
 
 Import the module as `pereval`. For production, use the latest stable Go release.
@@ -101,7 +101,46 @@ Use a custom `Logger`, `LoggerFunc`, or any slog handler. Logs contain method, s
 credential or error text is logged. The callback runs synchronously, so queue slow log writes.
 
 
-## New in API 2.4.0
+## New in API 2.5.0
+
+### Profile checks and owner advice
+
+`client.Members.Status(ctx, localID)` returns optional `cover_advice`. A suggestion can accompany a visible, approved profile. Show it only to its owner after matching both the URL and the **one-based** position against the submitted photos. Exclude videos when counting. An absent, unknown or malformed suggestion needs no action. The same four codes can also occur in an actual `member.rejected` event, whose data can be read as `pereval.MemberRejected`. Check the current moderation decision before acting.
+
+| Code | Suggested change |
+| --- | --- |
+| `cover_no_face` | Choose a visible face. |
+| `cover_multiple_faces` | Choose a photo of one person. |
+| `cover_too_small` | Try a closer portrait. |
+| `cover_invalid` | Replace the file with a valid still photo. |
+
+Read `photo_verified` for the overall mark. If present, `verification_source` identifies an accepted platform claim (`partner`) or a check by Pereval (`pereval`). Treat a missing source as unknown. The legacy `verified_by` field can only say `partner` and cannot reliably identify the source on older servers. For individual selfie matches use `verified_photo_indexes`, **zero-based** in the visible photos. These indexes can exist without an overall mark.
+
+### Audience requirements
+
+Keep current rules unless an operator explicitly requests a change. Check `attribute_audience` and `photo_proof` in capabilities before changing source requirements. Choose a separate rule for each criterion.
+
+| Criterion | Requirement |
+| --- | --- |
+| `"verified_photo": true` | A current profile mark from either source. |
+| `"photo_proof": "pereval"` | A current Pereval mark and at least one visible photo matched by Pereval. |
+| `"photo_proof": "pereval_cover"` | A selfie match for the first visible photo, even if the overall check is incomplete. |
+
+Read the current revision, preserve unrelated rules and include both `Confirm: true` and `ConfirmPhotoProof: true` when either the existing or replacement rules contain `photo_proof`. This applies to removal as well. The SDK never confirms automatically. An older client can receive HTTP 422 when replacing these rules. On HTTP 409, read the current revision and review the changes again.
+
+For example, `{"mode":"strict","until":"match","photo_proof":"pereval_cover"}` requires the first visible photo to match a selfie. Both sides must satisfy the other side’s rules. New restrictions may withdraw pending likes. This example leaves existing matches open. Longer requirements may pause a conversation when both integrations support pauses. Preserve existing pause settings and check for pending mapping review before saving.
+
+To correct photos alone, use PATCH. A full PUT must include existing videos to keep them. A new file at the same URL can invalidate a prior check. Re-read status while the new review is pending.
+
+### Video playback
+
+Use `ctx := pereval.WithProfileVideoPlayback(parent, true)` or pass `false` for a photo-only viewer. Only `Feed.List`, `Attributes.Feed`, `Likes.List`, `Likes.Page`, `Likes.IncomingPage` and `Likes.Incoming` send `X-Profile-Video-Playback`. This declaration is for aggregate comparisons. It grants no upload rights and counts no plays. Omit it when support is unknown.
+
+For MCP, provide the boolean `profile_video_playback` in the arguments of `get_feed`, `list_likes` or `get_incoming_like` if known. This is separate from the SDK's HTTP declaration. Check `isError` on the tool result before reading `structuredContent`.
+
+[Run the sandbox example](examples/quality/main.go) with `PEREVAL_API_KEY`, `PEREVAL_ORIGIN` and `PEREVAL_LOCAL_ID`. Optionally set `PEREVAL_SUBMITTED_PHOTOS` to a JSON array of the current photo URLs in upload order. Reading the feed may consume quota. The example never changes settings or sends a reaction.
+
+## API 2.4.0 features
 
 See the [example](examples/actions/main.go) for a country search and per-member reaction settings. Check the capabilities of the partner key on every serving replica before enabling new options. Older servers can ignore new fields.
 
