@@ -2,6 +2,7 @@ package pereval
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"net/http"
 	"net/url"
@@ -111,7 +112,7 @@ func (s AttributesService) Feed(ctx context.Context, localID string, input Attri
 		return nil, errors.New("pereval: countries must not be empty")
 	}
 	var out AttributeFeedPage
-	headers := make(http.Header)
+	headers := profileCardHeaders(ctx)
 	if requestRef != "" {
 		headers.Set("X-Feed-Request-Ref", requestRef)
 	}
@@ -222,9 +223,23 @@ func (s MembersService) Status(ctx context.Context, localID string) (*MemberStat
 		return nil, errors.New("pereval: invalid path segment")
 	}
 	path := "/v2/members/" + url.PathEscape(localID) + "/status"
-	var out MemberStatus
+	// Decode the optional hint separately. Even an invalid hint must not
+	// hide a valid moderation decision from the owner.
+	var out struct {
+		MemberStatus
+		Advice json.RawMessage `json:"cover_advice"`
+	}
 	err := s.client.do(ctx, http.MethodGet, path, nil, &out)
-	return &out, err
+	if err == nil && len(out.Advice) != 0 {
+		var hint CoverAdvice
+		if json.Unmarshal(out.Advice, &hint) == nil && hint.Position > 0 && hint.URL != "" {
+			switch hint.Reason {
+			case CoverNoFace, CoverMultipleFaces, CoverTooSmall, CoverInvalid:
+				out.CoverAdvice = &hint
+			}
+		}
+	}
+	return &out.MemberStatus, err
 }
 
 // Counters — Counts for the home screen without downloading profiles or conversations.
@@ -248,7 +263,7 @@ func (s LikesService) Incoming(ctx context.Context, localID string, networkID st
 	}
 	path := "/v2/members/" + url.PathEscape(localID) + "/likes/" + url.PathEscape(networkID)
 	var out IncomingLikeResult
-	err := s.client.do(ctx, http.MethodGet, path, nil, &out)
+	err := s.client.request(ctx, http.MethodGet, path, nil, &out, false, profileCardHeaders(ctx))
 	return &out, err
 }
 
@@ -279,7 +294,7 @@ func (s PhotosService) Dispute(ctx context.Context, id string) (*PhotoCheck, err
 func (s LikesService) Page(ctx context.Context, localID string, filters url.Values) (map[string]any, error) {
 	path := "/v2/members/" + url.PathEscape(localID) + "/likes?" + filters.Encode()
 	var out map[string]any
-	err := s.client.do(ctx, http.MethodGet, path, nil, &out)
+	err := s.client.request(ctx, http.MethodGet, path, nil, &out, false, profileCardHeaders(ctx))
 	return out, err
 }
 

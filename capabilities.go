@@ -22,6 +22,7 @@ type Capabilities struct {
 	AttributeMappings bool `json:"attribute_mappings"`
 	AttributeSearch   bool `json:"attribute_search"`
 	AttributeAudience bool `json:"attribute_audience"`
+	PhotoProof        bool `json:"photo_proof"`
 
 	ChatPhotos           bool   `json:"chat_photos"`
 	ChatVoice            bool   `json:"chat_voice"`

@@ -18,10 +18,39 @@ type ExchangeWrite struct {
 	ConfirmClose *bool    `json:"confirm_close,omitempty"`
 }
 
+// CoverAdvice is an optional owner-only suggestion, independent of moderation
+// and identity. Check both URL and the one-based position in submitted photos
+// before displaying it. The position excludes videos.
+type CoverAdvice struct {
+	Reason   string `json:"reason"`
+	Position int    `json:"position"`
+	URL      string `json:"url"`
+}
+
+// These codes can occur as advice or as member.rejected reasons. The code
+// alone is not a rejection. Check the event type or current moderation state.
+const (
+	CoverNoFace        = "cover_no_face"
+	CoverMultipleFaces = "cover_multiple_faces"
+	CoverTooSmall      = "cover_too_small"
+	CoverInvalid       = "cover_invalid"
+)
+
+// MemberRejected is the data payload of a member.rejected event, sent by
+// webhook or returned by polling. Reason remains open for older and new codes.
+type MemberRejected struct {
+	Member    string             `json:"member"`
+	Reason    string             `json:"reason"`
+	Photo     string             `json:"photo,omitempty"`
+	Video     string             `json:"video,omitempty"`
+	Materials []ExcludedMaterial `json:"materials,omitempty"`
+}
+
 // MemberStatus represents the MemberStatus schema in the partner API.
 type MemberStatus struct {
-	NetworkID string `json:"network_id"`
-	Network   bool   `json:"network"`
+	CoverAdvice *CoverAdvice `json:"cover_advice,omitempty"`
+	NetworkID   string       `json:"network_id"`
+	Network     bool         `json:"network"`
 	// Moderation accepts pending, ok, rejected.
 	Moderation        string              `json:"moderation"`
 	Reason            string              `json:"reason,omitempty"`
@@ -158,7 +187,11 @@ type AudienceRule struct {
 	// Mode accepts strict, invite, view_only.
 	Mode string `json:"mode"`
 	// Until accepts match, conversation, continuous.
-	Until           string   `json:"until"`
+	Until string `json:"until"`
+	// PhotoProof accepts "pereval" (current network mark plus a visible matched
+	// photo) or "pereval_cover" (first visible photo matched, even if partial).
+	// Use VerifiedPhoto instead to accept either source of the overall mark.
+	PhotoProof      string   `json:"photo_proof,omitempty"`
 	VerifiedPhoto   *bool    `json:"verified_photo,omitempty"`
 	Countries       []string `json:"countries,omitempty"`
 	MemberCountries []string `json:"member_countries,omitempty"`
@@ -171,12 +204,14 @@ type AudienceRule struct {
 
 // AudienceWrite replaces rules. Supply NetworkID for members and PauseSupported only for a platform.
 type AudienceWrite struct {
-	NetworkID      string         `json:"network_id,omitempty"`
-	Revision       int64          `json:"revision"`
-	Confirm        bool           `json:"confirm"`
-	PauseSupported *bool          `json:"pause_supported,omitempty"`
-	MappingToken   string         `json:"mapping_token,omitempty"`
-	Rules          []AudienceRule `json:"rules"`
+	// Set explicitly if the old or new rules contain PhotoProof, including removal.
+	ConfirmPhotoProof bool           `json:"confirm_photo_proof,omitempty"`
+	NetworkID         string         `json:"network_id,omitempty"`
+	Revision          int64          `json:"revision"`
+	Confirm           bool           `json:"confirm"`
+	PauseSupported    *bool          `json:"pause_supported,omitempty"`
+	MappingToken      string         `json:"mapping_token,omitempty"`
+	Rules             []AudienceRule `json:"rules"`
 }
 
 // Audience reports the current revision, rules and mapping review status.

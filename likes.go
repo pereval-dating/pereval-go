@@ -104,7 +104,7 @@ func (s LikesService) List(ctx context.Context, member string, limit int) ([]Inc
 	if limit != 0 {
 		path += "?limit=" + strconv.Itoa(limit)
 	}
-	return items[IncomingLike](ctx, c, http.MethodGet, path, nil)
+	return items[IncomingLike](ctx, c, http.MethodGet, path, nil, profileCardHeaders(ctx))
 }
 
 // IncomingLikesPage contains current profiles and permissions for the recipient.
@@ -129,7 +129,7 @@ func (s LikesService) IncomingPage(ctx context.Context, localID string, limit in
 	}
 	path := "/v2/members/" + url.PathEscape(localID) + "/likes?" + query.Encode()
 	var page IncomingLikesPage
-	if err := s.client.do(ctx, http.MethodGet, path, nil, &page); err != nil {
+	if err := s.client.request(ctx, http.MethodGet, path, nil, &page, false, profileCardHeaders(ctx)); err != nil {
 		return nil, err
 	}
 	if page.Items == nil {
