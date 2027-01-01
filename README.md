@@ -8,14 +8,19 @@
 Build a dating network integration with the [Pereval partner API](https://pereval.dating/en/docs/).
 It handles HTTP requests, webhook verification and response decoding. Your application owns consent, storage, retries and scheduling.
 
-The SDK covers **92 HTTP operations** in the [API specification](https://pereval.dating/openapi.yaml), including the optional commerce pilot. Use a standard MCP client for the separate [interactive playground](https://pereval.dating/en/docs/agent-kit/#mcp-playground). Check capabilities with your sandbox key before enabling optional features.
+The SDK covers **92 of 93 HTTP operations** in the [API specification](https://pereval.dating/openapi.yaml), including the optional commerce pilot. Use a standard MCP client for the separate [interactive playground](https://pereval.dating/en/docs/agent-kit/#mcp-playground). Check capabilities with your sandbox key before enabling optional features.
 
-## Separate MCP credentials (unreleased)
+## Separate MCP credentials in SDK 2.6.0
 
-This change requires a server that accepts dedicated MCP credentials. Give the
-agent only `PEREVAL_MCP_KEY` for its environment. Pass it as `MCPKey` to
-call `/mcp`. The client never substitutes the REST key. Existing REST clients
-keep their API key. The public demo sends neither credential.
+[Issue an MCP key](https://pereval.dating/en/docs/agent-kit/#mcp-setup) for the
+selected TEST or LIVE connection. Give the agent only `PEREVAL_MCP_KEY`.
+Use `Config.MCPKey` to call `/mcp` without a REST key. The public demo
+sends neither credential.
+
+When upgrading from 2.5.0, keep `PEREVAL_API_KEY` and your webhook secret in the REST application.
+If an agent previously had this key, rotate it in the application and revoke
+the old key. The SDK fails locally if the required key is missing and never
+retries a rejected MCP call with a REST key.
 
 ```go
 client := pereval.NewClient(pereval.Config{
@@ -32,15 +37,16 @@ Check `tools/list` for this connection. The default LIVE tools are
 `capabilities` and `list_languages`. Diagnostics, aggregate analytics and
 platform settings require additional grants. Member data, actions, events and commerce
 are available over MCP only in TEST. Keep actual user operations in the
-application's REST client. Check the mode before test writes and inspect
-`isError` on tool results even after HTTP success.
+application's REST client. Before a test write, call the `capabilities` tool
+and require `structuredContent.mode` to equal `sandbox`. Stop on any error,
+including `isError: true` in a successful HTTP response.
 
 ## Get started
 
 Install the SDK with Go 1.23 or later.
 
 ```sh
-go get github.com/pereval-dating/pereval-go/v2@v2.5.0
+go get github.com/pereval-dating/pereval-go/v2@v2.6.0
 ```
 
 Import the module as `pereval`. For production, use the latest stable Go release.

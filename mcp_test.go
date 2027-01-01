@@ -24,6 +24,16 @@ func TestMCP(t *testing.T) {
 	}
 }
 
+func TestRejectedMCPKey(t *testing.T) {
+	// Both keys are present. The fixture verifies the header and exactly one request.
+	c := fixture(t, "POST", "/mcp", http.StatusUnauthorized, `{"error":"unauthorized"}`, field(t, "method", "tools/list"))
+	var apiErr *Error
+	err := c.MCP.Call(context.Background(), "tools/list", nil, nil)
+	if !errors.As(err, &apiErr) || apiErr.Status != http.StatusUnauthorized {
+		t.Fatal("expected MCP authentication failure")
+	}
+}
+
 func TestNoCredentialFallback(t *testing.T) {
 	ctx := context.Background()
 	c := NewClient(Config{APIKey: "api", BaseURL: "https://example.org"})

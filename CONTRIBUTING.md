@@ -14,7 +14,7 @@ Run these checks from the module root before submitting a change.
 gofmt -l .
 go vet ./...
 go test -race -cover ./...
-for example in quickstart messaging polling webhook; do
+for example in quickstart messaging polling webhook extensions; do
     go run "./examples/$example" || exit 1
 done
 ```
@@ -22,6 +22,6 @@ done
 For an optional route audit, install PyYAML and run
 `python3 tools/check_routes.py /path/to/specs` with a directory containing
 `openapi.yaml` and `commerce-pilot.openapi.json` for the same protocol version.
-This compares observed method/path pairs. Payload validation belongs in service tests.
+This compares observed method/path pairs. The anonymous playground uses a separate MCP client. Payload validation belongs in service tests.
 
 Document API changes in the changelog. Keep runnable examples offline by default.
