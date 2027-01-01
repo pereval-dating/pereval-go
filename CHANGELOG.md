@@ -1,8 +1,10 @@
 # Changelog
 
-## Unreleased
+## 2.6.0 — 2027-01-01
 
-- Partner MCP calls require a dedicated MCP key. Configure it separately from the REST API key. Missing credentials fail locally. The public demo stays anonymous.
+- **Migration required for partner MCP.** Configure a dedicated MCP key with `Config.MCPKey`. The REST key no longer works on `/mcp`. REST applications keep their existing API key. The public demo stays anonymous.
+- A missing key fails before transport. A rejected MCP call never falls back to REST credentials.
+- Document the LIVE tool limits and TEST-only member operations. The SDK covers 92 of 93 operations in API 2.5.0. Use a standard MCP client for the independent, anonymous playground.
 
 ## 2.5.0 — 2026-12-30
 

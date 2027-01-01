@@ -46,7 +46,7 @@ func TestProtocol130Routes(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.method+" "+tt.path, func(t *testing.T) {
-			c := NewClient(Config{BaseURL: "https://example.test", APIKey: "sandbox"})
+			c := NewClient(Config{BaseURL: "https://example.test", APIKey: "sandbox", MCPKey: "test-mcp"})
 			calls := 0
 			c.HTTP = &http.Client{Transport: transport(func(r *http.Request) (*http.Response, error) {
 				calls++
