@@ -36,8 +36,8 @@ func (c *Client) fetchMedia(ctx context.Context, method, path, byteRange, allowe
 	if err != nil {
 		return nil, err
 	}
-	if !strings.HasPrefix(path, "/v2/media/video/") {
-		req.Header.Set("Authorization", "Bearer "+c.APIKey)
+	if err := c.authorize(req, path); err != nil {
+		return nil, err
 	}
 	if byteRange != "" {
 		req.Header.Set("Range", byteRange)

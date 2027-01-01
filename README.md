@@ -8,7 +8,32 @@
 Build a dating network integration with the [Pereval partner API](https://pereval.dating/en/docs/).
 It handles HTTP requests, webhook verification and response decoding. Your application owns consent, storage, retries and scheduling.
 
-Version 2.5.0 covers all **92 HTTP operations** in the [API specification](https://pereval.dating/openapi.yaml), including the optional commerce pilot. Check capabilities with your sandbox key before enabling optional features.
+The SDK covers **92 HTTP operations** in the [API specification](https://pereval.dating/openapi.yaml), including the optional commerce pilot. Use a standard MCP client for the separate [interactive playground](https://pereval.dating/en/docs/agent-kit/#mcp-playground). Check capabilities with your sandbox key before enabling optional features.
+
+## Separate MCP credentials (unreleased)
+
+This change requires a server that accepts dedicated MCP credentials. Give the
+agent only `PEREVAL_MCP_KEY` for its environment. Pass it as `MCPKey` to
+call `/mcp`. The client never substitutes the REST key. Existing REST clients
+keep their API key. The public demo sends neither credential.
+
+```go
+client := pereval.NewClient(pereval.Config{
+    BaseURL: "https://api.pereval.dating",
+    MCPKey: os.Getenv("PEREVAL_MCP_KEY"),
+})
+var result map[string]any
+err := client.MCP.Call(ctx, "tools/list", nil, &result)
+```
+
+`Enabled()` checks the REST configuration. It returns false for a client with only an MCP key.
+
+Check `tools/list` for this connection. The default LIVE tools are
+`capabilities` and `list_languages`. Diagnostics, aggregate analytics and
+platform settings require additional grants. Member data, actions, events and commerce
+are available over MCP only in TEST. Keep actual user operations in the
+application's REST client. Check the mode before test writes and inspect
+`isError` on tool results even after HTTP success.
 
 ## Get started
 
@@ -136,7 +161,7 @@ To correct photos alone, use PATCH. A full PUT must include existing videos to k
 
 Use `ctx := pereval.WithProfileVideoPlayback(parent, true)` or pass `false` for a photo-only viewer. Only `Feed.List`, `Attributes.Feed`, `Likes.List`, `Likes.Page`, `Likes.IncomingPage` and `Likes.Incoming` send `X-Profile-Video-Playback`. This declaration is for aggregate comparisons. It grants no upload rights and counts no plays. Omit it when support is unknown.
 
-For MCP, provide the boolean `profile_video_playback` in the arguments of `get_feed`, `list_likes` or `get_incoming_like` if known. This is separate from the SDK's HTTP declaration. Check `isError` on the tool result before reading `structuredContent`.
+For TEST MCP calls, provide the boolean `profile_video_playback` in the arguments of `get_feed`, `list_likes` or `get_incoming_like` if known. This is separate from the SDK's HTTP declaration. Check `isError` on the tool result before reading `structuredContent`.
 
 [Run the sandbox example](examples/quality/main.go) with `PEREVAL_API_KEY`, `PEREVAL_ORIGIN` and `PEREVAL_LOCAL_ID`. Optionally set `PEREVAL_SUBMITTED_PHOTOS` to a JSON array of the current photo URLs in upload order. Reading the feed may consume quota. The example never changes settings or sends a reaction.
 

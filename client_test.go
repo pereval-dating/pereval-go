@@ -18,6 +18,7 @@ func fixture(t *testing.T, method, path string, status int, response string, che
 	if err != nil {
 		t.Fatal(err)
 	}
+	c.MCPKey = "test-mcp"
 	c.CommerceKey = "test-commerce"
 	calls := 0
 	t.Cleanup(func() {
@@ -29,6 +30,9 @@ func fixture(t *testing.T, method, path string, status int, response string, che
 		calls++
 		t.Logf("route %s %s", r.Method, r.URL.EscapedPath())
 		auth := "Bearer test"
+		if path == "/mcp" {
+			auth = "Bearer test-mcp"
+		}
 		if path == "/healthz" || path == "/readyz" {
 			auth = ""
 		}
