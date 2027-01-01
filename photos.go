@@ -75,7 +75,9 @@ func (s PhotosService) BrowseSize(ctx context.Context, viewer, peer, key, size s
 	if err != nil {
 		return nil, "", err
 	}
-	req.Header.Set("Authorization", "Bearer "+c.APIKey)
+	if err := c.authorize(req, path); err != nil {
+		return nil, "", err
+	}
 	client := http.Client{Timeout: 10 * time.Second}
 	if c.HTTP != nil {
 		client = *c.HTTP

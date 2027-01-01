@@ -17,6 +17,7 @@ import (
 type Config struct {
 	BaseURL       string
 	APIKey        string
+	MCPKey        string // Dedicated partner MCP credential. Never used for REST.
 	CommerceKey   string
 	WebhookSecret string
 	HTTP          *http.Client
@@ -86,9 +87,26 @@ func New(baseURL, apiKey string) (*Client, error) {
 	return NewClient(Config{BaseURL: strings.TrimRight(baseURL, "/"), APIKey: apiKey}), nil
 }
 
-// Enabled reports whether an endpoint and partner key are configured.
+// Enabled reports whether an endpoint and REST key are configured.
 func (c *Client) Enabled() bool {
 	return c != nil && c.BaseURL != "" && c.APIKey != ""
+}
+
+func (c *Client) authorize(req *http.Request, path string) error {
+	if path == "/healthz" || path == "/readyz" || path == "/mcp/demo" || strings.HasPrefix(path, "/v2/media/video/") {
+		return nil
+	}
+	key := c.APIKey
+	if path == "/mcp" {
+		key = c.MCPKey
+		if strings.TrimSpace(key) == "" {
+			return errors.New("pereval: missing MCP key")
+		}
+	} else if strings.TrimSpace(key) == "" {
+		return errors.New("pereval: missing API key")
+	}
+	req.Header.Set("Authorization", "Bearer "+key)
+	return nil
 }
 
 func (c *Client) do(ctx context.Context, method, path string, body, out any) error {
@@ -108,8 +126,8 @@ func (c *Client) request(ctx context.Context, method, path string, body, out any
 	if err != nil {
 		return err
 	}
-	if path != "/healthz" && path != "/readyz" && path != "/mcp/demo" {
-		req.Header.Set("Authorization", "Bearer "+c.APIKey)
+	if err := c.authorize(req, path); err != nil {
+		return err
 	}
 	req.Header.Set("Content-Type", "application/json")
 	for _, headers := range extra {

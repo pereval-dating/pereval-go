@@ -3,12 +3,14 @@ package pereval
 import (
 	"context"
 	"errors"
+	"net/http"
 	"testing"
 )
 
 func TestMCP(t *testing.T) {
 	ctx := context.Background()
 	c := fixture(t, "POST", "/mcp", 200, `{"id":1,"jsonrpc":"2.0","result":{"tools":[]}}`, field(t, "method", "tools/list"))
+	c.APIKey = ""
 	var out struct {
 		Tools []any `json:"tools"`
 	}
@@ -19,5 +21,22 @@ func TestMCP(t *testing.T) {
 	var rpc *RPCError
 	if err := c.MCP.Call(ctx, "unknown", nil, nil); !errors.As(err, &rpc) || rpc.Code != -32601 {
 		t.Fatal(err)
+	}
+}
+
+func TestNoCredentialFallback(t *testing.T) {
+	ctx := context.Background()
+	c := NewClient(Config{APIKey: "api", BaseURL: "https://example.org"})
+	c.HTTP = &http.Client{Transport: transport(func(*http.Request) (*http.Response, error) {
+		t.Fatal("missing credential reached transport")
+		return nil, nil
+	})}
+	if c.MCP.Call(ctx, "tools/list", nil, nil) == nil {
+		t.Fatal("expected missing MCP key")
+	}
+	c.APIKey = ""
+	c.MCPKey = "mcp"
+	if _, err := c.Capabilities.Get(ctx); err == nil {
+		t.Fatal("expected missing API key")
 	}
 }
